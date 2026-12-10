@@ -2,6 +2,11 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 import { generalKnowledgeTest } from './data/testDefinition';
+import { formatSeed, toSeed } from './utils/random';
+import { buildQuestionSet } from './utils/testSession';
+
+const RANDOM_VALUE = 0.42;
+const questionSet = buildQuestionSet(generalKnowledgeTest, toSeed(RANDOM_VALUE));
 
 const setup = () => ({
   user: userEvent.setup({ advanceTimers: jest.advanceTimersByTime }),
@@ -9,7 +14,7 @@ const setup = () => ({
 });
 
 const questionAt = (index: number) => {
-  const question = generalKnowledgeTest.questions[index];
+  const question = questionSet[index];
   if (!question) {
     throw new Error(`No test question at ${index}`);
   }
@@ -32,9 +37,11 @@ const fillQuestionnaire = async (user: ReturnType<typeof userEvent.setup>, stude
 describe('App', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: 1_000_000 });
+    jest.spyOn(Math, 'random').mockReturnValue(RANDOM_VALUE);
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     jest.useRealTimers();
     localStorage.clear();
   });
@@ -60,7 +67,7 @@ describe('App', () => {
     await fillQuestionnaire(user);
 
     expect(heading()).toHaveTextContent('Thanks, Olena Kovalenko!');
-    expect(screen.getByText(/15 questions/)).toBeInTheDocument();
+    expect(screen.getByText(/10 random questions from a pool of 40/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start test' }));
 
     const timer = screen.getByRole('timer', { name: 'Time left' });
@@ -80,31 +87,63 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(65_000));
     expect(timer).toHaveTextContent('08:55');
 
-    for (let index = 1; index < generalKnowledgeTest.questions.length; index += 1) {
+    for (let index = 1; index < questionSet.length; index += 1) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
-    expect(screen.getByText('Answered 2 of 15')).toBeInTheDocument();
+    expect(screen.getByText('Answered 2 of 10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Finish test' }));
 
     expect(screen.getByRole('heading', { name: 'Olena Kovalenko' })).toBeInTheDocument();
-    expect(screen.getByText(/Correct: 1 · Wrong: 14/)).toBeInTheDocument();
-    expect(screen.getByText('(13 unanswered)', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/Correct: 1 · Wrong: 9/)).toBeInTheDocument();
+    expect(screen.getByText('(8 unanswered)', { exact: false })).toBeInTheDocument();
     expect(screen.getByText(/Finished in 1 min 0\d s/)).toBeInTheDocument();
 
     const questionnaire = screen.getByRole('heading', { name: 'Questionnaire' }).closest('section') as HTMLElement;
     expect(within(questionnaire).getByText('Kovalenko')).toBeInTheDocument();
 
     const answers = screen.getByRole('heading', { name: 'Answers' }).closest('section') as HTMLElement;
-    expect(within(answers).getAllByRole('listitem')).toHaveLength(15);
-    expect(within(answers).getAllByText('no answer')).toHaveLength(13);
+    expect(within(answers).getAllByRole('listitem')).toHaveLength(10);
+    expect(within(answers).getAllByText('no answer')).toHaveLength(8);
     expect(within(answers).getByText(second.correct)).toBeInTheDocument();
 
     const history = screen.getByRole('table');
-    expect(within(history).getByText('1 / 15')).toBeInTheDocument();
+    expect(within(history).getByText('1 / 10')).toBeInTheDocument();
     expect(within(history).getByText('Olena Kovalenko').closest('tr')).toHaveAttribute('aria-current', 'true');
 
-    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText(`Question set #${formatSeed(toSeed(RANDOM_VALUE))}`)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'New participant' }));
     expect(screen.getByRole('heading', { name: 'What is your first name?' })).toBeInTheDocument();
+  });
+
+  it('retries the same questions with a new timer, or starts new questions', async () => {
+    const { user } = setup();
+    await fillQuestionnaire(user);
+    await user.click(screen.getByRole('button', { name: 'Start test' }));
+    act(() => jest.advanceTimersByTime(5000));
+    for (let index = 1; index < questionSet.length; index += 1) {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+
+    await user.click(screen.getByRole('button', { name: 'Retry same questions' }));
+    expect(screen.getByRole('timer')).toHaveTextContent('10:00');
+    expect(screen.getByRole('heading', { name: questionAt(0).title })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
+      ...questionAt(0).options,
+    ]);
+
+    await user.click(screen.getByRole('radio', { name: questionAt(0).correct }));
+    for (let index = 1; index < questionSet.length; index += 1) {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(3);
+
+    jest.spyOn(Math, 'random').mockReturnValue(0.9);
+    const newSet = buildQuestionSet(generalKnowledgeTest, toSeed(0.9));
+    await user.click(screen.getByRole('button', { name: 'New questions' }));
+    expect(screen.getByRole('heading', { name: newSet[0]?.title ?? '' })).toBeInTheDocument();
   });
 
   it('finishes automatically when 10 minutes run out', async () => {
@@ -118,6 +157,6 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(31_000));
 
     expect(screen.getByText("Time's up! Time spent: 10 min 00 s")).toBeInTheDocument();
-    expect(screen.getByText(/Correct: 0 · Wrong: 15/)).toBeInTheDocument();
+    expect(screen.getByText(/Correct: 0 · Wrong: 10/)).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { miniTest } from '../test-utils/testFixtures';
 import {
+  buildQuestionSet,
   createAttempt,
   formatCountdown,
   getDeadline,
@@ -20,17 +21,36 @@ const running: TestState = { ...initialTestState, status: 'running', startedAt: 
 
 describe('reduceTest', () => {
   it('starts the test at the given time', () => {
-    expect(reduce(initialTestState, { type: 'start', now: 1000 })).toEqual(running);
+    expect(reduce(initialTestState, { type: 'start', now: 1000, seed: 0 })).toEqual(running);
   });
 
   it('does not restart a running test', () => {
     const state = { ...running, step: 2 };
-    expect(reduce(state, { type: 'start', now: 5000 })).toBe(state);
+    expect(reduce(state, { type: 'start', now: 5000, seed: 9 })).toBe(state);
   });
 
   it('starts a fresh attempt after finishing', () => {
     const finished: TestState = { ...running, status: 'finished', finishedAt: 2000, answers: { q1: '4' } };
-    expect(reduce(finished, { type: 'start', now: 9000 })).toEqual({ ...running, startedAt: 9000 });
+    expect(reduce(finished, { type: 'start', now: 9000, seed: 42 })).toEqual({ ...running, startedAt: 9000, seed: 42 });
+  });
+
+  it('retries a finished attempt with the same seed and a fresh timer', () => {
+    const finished: TestState = {
+      ...running,
+      seed: 7,
+      step: 2,
+      status: 'finished',
+      finishedAt: 2000,
+      timedOut: true,
+      answers: { q1: '4' },
+    };
+
+    expect(reduce(finished, { type: 'retry', now: 9000 })).toEqual({ ...running, startedAt: 9000, seed: 7 });
+  });
+
+  it('ignores retry unless the attempt is finished', () => {
+    expect(reduce(running, { type: 'retry', now: 9000 })).toBe(running);
+    expect(reduce(initialTestState, { type: 'retry', now: 9000 })).toBe(initialTestState);
   });
 
   it('selects and changes answers', () => {
@@ -130,7 +150,7 @@ describe('getTimeSpentLabel', () => {
 
 describe('getTestView', () => {
   it('describes the current question and progress', () => {
-    const view = getTestView(miniTest, { ...running, step: 1, answers: { q1: '4', q2: 'Paris' } });
+    const view = getTestView(miniTest.questions, { ...running, step: 1, answers: { q1: '4', q2: 'Paris' } });
 
     expect(view).toMatchObject({
       currentAnswer: 'Paris',
@@ -147,8 +167,8 @@ describe('getTestView', () => {
   });
 
   it('clamps the step and handles an empty test', () => {
-    expect(getTestView(miniTest, { ...running, step: 7 })).toMatchObject({ step: 2, isLast: true });
-    expect(getTestView({ ...miniTest, questions: [] }, running)).toMatchObject({
+    expect(getTestView(miniTest.questions, { ...running, step: 7 })).toMatchObject({ step: 2, isLast: true });
+    expect(getTestView([], running)).toMatchObject({
       currentQuestion: undefined,
       currentAnswer: undefined,
       progress: 0,
@@ -174,6 +194,8 @@ describe('isTestState', () => {
     { ...running, timedOut: 'no' },
     { ...running, step: 1.5 },
     { ...running, answers: { q1: 4 } },
+    { ...running, seed: -1 },
+    { ...running, seed: undefined },
   ])('rejects %p', (value) => {
     expect(isTestState(value)).toBe(false);
   });
@@ -199,6 +221,7 @@ describe('createAttempt', () => {
 
     expect(createAttempt('Olena K', finished, result)).toEqual({
       id: 1000,
+      seed: 0,
       name: 'Olena K',
       correct: 1,
       total: 3,
@@ -211,5 +234,71 @@ describe('createAttempt', () => {
 
   it('returns null until the test is finished', () => {
     expect(createAttempt('Olena K', running, result)).toBeNull();
+  });
+});
+
+describe('buildQuestionSet', () => {
+  const pool = {
+    ...miniTest,
+    questionsPerAttempt: 4,
+    questions: Array.from({ length: 12 }, (_, index) => ({
+      id: `q${index}`,
+      title: `Question ${index}`,
+      options: ['A', 'B', 'C', 'D'],
+      correct: 'A',
+    })),
+  };
+
+  it('picks the configured number of distinct questions from the pool', () => {
+    const set = buildQuestionSet(pool, 123);
+    const ids = set.map(({ id }) => id);
+
+    expect(set).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+    for (const id of ids) {
+      expect(pool.questions.map((question) => question.id)).toContain(id);
+    }
+  });
+
+  it('returns the same questions and option order for the same seed', () => {
+    expect(buildQuestionSet(pool, 99)).toEqual(buildQuestionSet(pool, 99));
+  });
+
+  it('returns different sets for different seeds', () => {
+    const sets = new Set([1, 2, 3, 4, 5].map((seed) => buildQuestionSet(pool, seed).map(({ id }) => id).join()));
+    expect(sets.size).toBeGreaterThan(1);
+  });
+
+  it('shuffles options but keeps them all and the correct answer', () => {
+    const optionOrders = new Set(
+      [1, 2, 3, 4, 5, 6].flatMap((seed) => buildQuestionSet(pool, seed).map(({ options }) => options.join())),
+    );
+    expect(optionOrders.size).toBeGreaterThan(1);
+
+    for (const question of buildQuestionSet(pool, 5)) {
+      expect([...question.options].sort()).toEqual(['A', 'B', 'C', 'D']);
+      expect(question.options).toContain(question.correct);
+    }
+  });
+
+  it('does not mutate the pool', () => {
+    const before = JSON.stringify(pool.questions);
+    buildQuestionSet(pool, 7);
+    expect(JSON.stringify(pool.questions)).toBe(before);
+  });
+
+  it('uses the whole pool when it is smaller than the attempt size', () => {
+    expect(buildQuestionSet({ ...pool, questionsPerAttempt: 50 }, 1)).toHaveLength(12);
+  });
+});
+
+describe('navigation bounds with a pool', () => {
+  it('stops at the last question of the attempt, not of the pool', () => {
+    const pool = { ...miniTest, questionsPerAttempt: 2 };
+    let state = reduceTest(pool, initialTestState, { type: 'start', now: 0, seed: 1 });
+    state = reduceTest(pool, state, { type: 'next' });
+    state = reduceTest(pool, state, { type: 'next' });
+
+    expect(state.step).toBe(1);
   });
 });

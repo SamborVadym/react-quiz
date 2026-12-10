@@ -5,8 +5,8 @@ A questionnaire followed by a timed general knowledge test, built with React 19,
 **Live demo:** https://samborvadym.github.io/react-quiz/
 
 1. **Questionnaire**: first name, last name and a few details. "What do you study?" appears only for students.
-2. **Timed test**: 15 general knowledge questions with one correct answer each and 10 minutes for the whole test. The timer starts with the test; when it runs out the test finishes automatically and unanswered questions count as wrong.
-3. **Results**: who took the test, correct and wrong answers, the full list with your answer and the correct one, and a history of all attempts ranked by score (saved in `localStorage`, so it is visible only in this browser).
+2. **Timed test**: 10 random general knowledge questions from a pool of 40 (options are shuffled too), one correct answer each, 10 minutes for the whole test. Each attempt has a seed, so **Retry same questions** gives exactly the same set and order with a fresh timer, and **New questions** picks a new set. The timer starts with the test; when it runs out the test finishes automatically and unanswered questions count as wrong.
+3. **Results**: who took the test, correct and wrong answers, the full list with your answer and the correct one, and a history of all attempts ranked by score with the question set code (saved in `localStorage`, so it is visible only in this browser).
 
 Progress is kept in `sessionStorage`, so a page reload continues where you left off, and the timer keeps running.
 

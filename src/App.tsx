@@ -27,6 +27,7 @@ export const App = () => {
           name={flow.name}
           title={test.title}
           questionCount={test.total}
+          poolSize={test.poolSize}
           timeLimitLabel={test.timeLimitLabel}
           onStart={test.start}
         />
@@ -56,6 +57,9 @@ export const App = () => {
           timedOut={flow.timedOut}
           timeSpentLabel={flow.timeSpentLabel}
           attempts={flow.attemptRows}
+          setCode={flow.setCode}
+          onRetry={flow.retry}
+          onNewTest={flow.newTest}
           onRestart={flow.restart}
         />
       )}

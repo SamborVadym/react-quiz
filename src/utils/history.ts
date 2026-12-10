@@ -1,4 +1,5 @@
 import { formatDuration } from './format';
+import { formatSeed } from './random';
 import { isNonNegativeInteger, isNonNegativeNumber, isString } from './storage';
 
 export const HISTORY_STORAGE_KEY = 'react-quiz:attempts';
@@ -7,6 +8,8 @@ export const MAX_ATTEMPTS = 50;
 export interface Attempt {
   /** Start time of the test, unique per attempt. */
   id: number;
+  /** Question set seed; missing in attempts saved before random questions existed. */
+  seed?: number;
   name: string;
   correct: number;
   total: number;
@@ -21,13 +24,14 @@ export const isAttempt = (value: unknown): value is Attempt => {
     return false;
   }
 
-  const { id, name, correct, total, percent, timeSpentMs, finishedAt, timedOut } = value as Record<
+  const { id, seed, name, correct, total, percent, timeSpentMs, finishedAt, timedOut } = value as Record<
     string,
     unknown
   >;
 
   return (
     isNonNegativeNumber(id) &&
+    (seed === undefined || isNonNegativeInteger(seed)) &&
     isString(name) &&
     isNonNegativeInteger(correct) &&
     isNonNegativeInteger(total) &&
@@ -60,6 +64,7 @@ export interface AttemptRow {
   id: number;
   rank: number;
   name: string;
+  setCode: string;
   score: string;
   percent: string;
   time: string;
@@ -76,6 +81,7 @@ export const getAttemptRows = (
     id: attempt.id,
     rank: index + 1,
     name: attempt.name,
+    setCode: attempt.seed === undefined ? '—' : formatSeed(attempt.seed),
     score: `${attempt.correct} / ${attempt.total}`,
     percent: `${attempt.percent}%`,
     time: attempt.timedOut ? `${formatDuration(attempt.timeSpentMs)} (time's up)` : formatDuration(attempt.timeSpentMs),
