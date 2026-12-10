@@ -1,105 +1,123 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
-import { STORAGE_KEY } from './utils/storage';
+import { generalKnowledgeTest } from './data/testDefinition';
 
-const setup = () => ({ user: userEvent.setup(), ...render(<App />) });
+const setup = () => ({
+  user: userEvent.setup({ advanceTimers: jest.advanceTimersByTime }),
+  ...render(<App />),
+});
 
-const heading = () => screen.getByRole('heading', { level: 2 });
-const progress = () => screen.getByRole('progressbar', { name: 'Quiz progress' });
+const questionAt = (index: number) => {
+  const question = generalKnowledgeTest.questions[index];
+  if (!question) {
+    throw new Error(`No test question at ${index}`);
+  }
+  return question;
+};
+
+const heading = () => screen.getAllByRole('heading')[0];
+
+const fillQuestionnaire = async (user: ReturnType<typeof userEvent.setup>, student = false) => {
+  await user.type(screen.getByRole('textbox', { name: 'What is your first name?' }), 'Olena{Enter}');
+  await user.type(screen.getByRole('textbox', { name: 'What is your last name?' }), 'Kovalenko{Enter}');
+  await user.click(screen.getByRole('radio', { name: '18–30' }));
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  await user.click(screen.getByRole('button', { name: student ? 'Yes' : 'No' }));
+  if (student) {
+    await user.type(screen.getByRole('textbox', { name: 'What do you study?' }), 'Biology{Enter}');
+  }
+};
 
 describe('App', () => {
-  it('shows the first question with an empty progress bar', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: 1_000_000 });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    localStorage.clear();
+  });
+
+  it('starts with the questionnaire', () => {
     setup();
 
-    expect(heading()).toHaveTextContent('What is your sex assigned at birth?');
-    expect(screen.getByText('1 / 2')).toBeInTheDocument();
-    expect(progress()).toHaveAttribute('value', '0');
+    expect(screen.getByRole('heading', { name: 'What is your first name?' })).toBeInTheDocument();
+    expect(screen.getByText('1 / 4')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
   });
 
-  it('completes the female branch with every question exactly once', async () => {
+  it('asks the field of study only for students', async () => {
     const { user } = setup();
 
-    await user.click(screen.getByRole('button', { name: 'Female' }));
-    expect(heading()).toHaveTextContent('Are you currently pregnant or breastfeeding?');
-    expect(screen.getByText('2 / 3')).toBeInTheDocument();
+    await fillQuestionnaire(user, true);
 
-    const next = screen.getByRole('button', { name: 'Next' });
-    expect(next).toBeDisabled();
-    await user.click(screen.getByRole('radio', { name: 'No' }));
-    await user.click(next);
-
-    expect(heading()).toHaveTextContent('Do you have any known allergies?');
-    expect(screen.getByText('3 / 3')).toBeInTheDocument();
-
-    await user.type(screen.getByRole('textbox', { name: 'Do you have any known allergies?' }), 'pollen{Enter}');
-
-    expect(heading()).toHaveTextContent('You are all set!');
-    expect(screen.getByText('Done')).toBeInTheDocument();
-    expect(screen.getByText(/Total time spent: \d+ s/)).toBeInTheDocument();
-    expect(progress()).toHaveAttribute('value', '100');
+    expect(screen.getByRole('heading', { name: 'Thanks, Olena Kovalenko!' })).toBeInTheDocument();
   });
 
-  it('skips the pregnancy question for the male branch', async () => {
+  it('runs the timed test and shows results with the questionnaire and history', async () => {
     const { user } = setup();
+    await fillQuestionnaire(user);
 
-    await user.click(screen.getByRole('button', { name: 'Male' }));
+    expect(heading()).toHaveTextContent('Thanks, Olena Kovalenko!');
+    expect(screen.getByText(/15 questions/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start test' }));
 
-    expect(heading()).toHaveTextContent('Do you have any known allergies?');
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
-    expect(progress()).toHaveAttribute('value', '50');
-  });
+    const timer = screen.getByRole('timer', { name: 'Time left' });
+    expect(timer).toHaveTextContent('10:00');
 
-  it('keeps previous answers after going back', async () => {
-    const { user } = setup();
-
-    await user.click(screen.getByRole('button', { name: 'Female' }));
-    await user.click(screen.getByRole('radio', { name: 'Yes' }));
+    const first = questionAt(0);
+    const second = questionAt(1);
+    expect(screen.getByRole('heading', { name: first.title })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: first.correct }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.type(screen.getByRole('textbox'), 'dust');
 
+    const wrong = second.options.find((option) => option !== second.correct) ?? '';
+    await user.click(screen.getByRole('radio', { name: wrong }));
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(heading()).toHaveTextContent('Do you have any known allergies?');
+    expect(screen.getByRole('radio', { name: first.correct })).toBeChecked();
 
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'true');
+    act(() => jest.advanceTimersByTime(65_000));
+    expect(timer).toHaveTextContent('08:55');
+
+    for (let index = 1; index < generalKnowledgeTest.questions.length; index += 1) {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    expect(screen.getByText('Answered 2 of 15')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+
+    expect(screen.getByRole('heading', { name: 'Olena Kovalenko' })).toBeInTheDocument();
+    expect(screen.getByText(/Correct: 1 · Wrong: 14/)).toBeInTheDocument();
+    expect(screen.getByText('(13 unanswered)', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/Finished in 1 min 0\d s/)).toBeInTheDocument();
+
+    const questionnaire = screen.getByRole('heading', { name: 'Questionnaire' }).closest('section') as HTMLElement;
+    expect(within(questionnaire).getByText('Kovalenko')).toBeInTheDocument();
+
+    const answers = screen.getByRole('heading', { name: 'Answers' }).closest('section') as HTMLElement;
+    expect(within(answers).getAllByRole('listitem')).toHaveLength(15);
+    expect(within(answers).getAllByText('no answer')).toHaveLength(13);
+    expect(within(answers).getByText(second.correct)).toBeInTheDocument();
+
+    const history = screen.getByRole('table');
+    expect(within(history).getByText('1 / 15')).toBeInTheDocument();
+    expect(within(history).getByText('Olena Kovalenko').closest('tr')).toHaveAttribute('aria-current', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByRole('heading', { name: 'What is your first name?' })).toBeInTheDocument();
   });
 
-  it('removes the pregnancy question when switching to "Male"', async () => {
+  it('finishes automatically when 10 minutes run out', async () => {
     const { user } = setup();
+    await fillQuestionnaire(user);
+    await user.click(screen.getByRole('button', { name: 'Start test' }));
 
-    await user.click(screen.getByRole('button', { name: 'Female' }));
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: 'Male' }));
+    act(() => jest.advanceTimersByTime(9 * 60_000 + 30_000));
+    expect(screen.getByRole('timer')).toHaveTextContent('00:30');
 
-    expect(heading()).toHaveTextContent('Do you have any known allergies?');
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
-  });
+    act(() => jest.advanceTimersByTime(31_000));
 
-  it('restores progress from sessionStorage', () => {
-    sessionStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ step: 1, answers: { sex: 'Female' }, times: { sex: 1000 } }),
-    );
-    setup();
-
-    expect(heading()).toHaveTextContent('Are you currently pregnant or breastfeeding?');
-  });
-
-  it('starts over from the completion screen', async () => {
-    const { user } = setup();
-
-    await user.click(screen.getByRole('button', { name: 'Male' }));
-    await user.type(screen.getByRole('textbox'), 'none{Enter}');
-    const completion = heading().closest('section');
-    expect(completion).not.toBeNull();
-    await user.click(within(completion as HTMLElement).getByRole('button', { name: 'Start over' }));
-
-    expect(heading()).toHaveTextContent('What is your sex assigned at birth?');
-    expect(screen.getByRole('button', { name: 'Male' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText("Time's up! Time spent: 10 min 00 s")).toBeInTheDocument();
+    expect(screen.getByText(/Correct: 0 · Wrong: 15/)).toBeInTheDocument();
   });
 });

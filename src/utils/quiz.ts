@@ -74,6 +74,7 @@ export const formatStepLabel = (step: number, total: number): string =>
   step >= total ? 'Done' : `${step + 1} / ${total}`;
 
 export interface QuizView {
+  answers: Answers;
   currentQuestion: Question | undefined;
   currentAnswer: string | undefined;
   step: number;
@@ -97,6 +98,7 @@ export const getQuizView = (questions: readonly Question[], state: QuizState): Q
   const totalTime = getTotalTime(state.times);
 
   return {
+    answers: state.answers,
     currentQuestion,
     currentAnswer: currentQuestion ? state.answers[currentQuestion.id] : undefined,
     step,
@@ -109,3 +111,18 @@ export const getQuizView = (questions: readonly Question[], state: QuizState): Q
     totalTimeLabel: formatDuration(totalTime),
   };
 };
+
+export interface ProfileEntry {
+  label: string;
+  value: string;
+}
+
+/** Answered visible questions as label/value pairs, in questionnaire order. */
+export const getProfileSummary = (questions: readonly Question[], answers: Answers): ProfileEntry[] =>
+  getVisibleQuestions(questions, answers).flatMap(({ id, label }) => {
+    const value = answers[id];
+    return value === undefined ? [] : [{ label, value }];
+  });
+
+export const getDisplayName = (answers: Answers): string =>
+  [answers.firstName, answers.lastName].filter(Boolean).join(' ') || 'Anonymous';

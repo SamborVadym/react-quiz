@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { Question } from '../data/questions';
+import { healthQuestions } from '../test-utils/fixtures';
 import { STORAGE_KEY } from '../utils/storage';
 import { useQuiz } from './useQuiz';
 
@@ -10,7 +11,7 @@ const setup = (startAt = 0) => {
       time += ms;
     },
   };
-  const hook = renderHook(() => useQuiz({ storage: sessionStorage, now: () => time }));
+  const hook = renderHook(() => useQuiz({ questions: healthQuestions, storage: sessionStorage, now: () => time }));
   return { ...hook, clock };
 };
 
@@ -114,11 +115,11 @@ describe('useQuiz', () => {
   });
 
   it('accepts custom questions and uses defaults when no options are given', () => {
-    const custom: Question[] = [{ id: 'q', type: 'text', title: 'Anything?' }];
+    const custom: Question[] = [{ id: 'q', type: 'text', title: 'Anything?', label: 'Q' }];
     const { result } = renderHook(() => useQuiz({ questions: custom }));
     expect(result.current.currentQuestion?.id).toBe('q');
 
     const defaults = renderHook(() => useQuiz());
-    expect(defaults.result.current.currentQuestion?.id).toBe('sex');
+    expect(defaults.result.current.currentQuestion?.id).toBe('firstName');
   });
 });
