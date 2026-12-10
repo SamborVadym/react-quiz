@@ -1,0 +1,24 @@
+import type { ChoiceQuestion as ChoiceQuestionData } from '../data/questions';
+import { getOptionClassName } from '../utils/styles';
+
+interface ChoiceQuestionProps {
+  question: ChoiceQuestionData;
+  selected: string | undefined;
+  onAnswer: (value: string) => void;
+}
+
+export const ChoiceQuestion = ({ question, selected, onAnswer }: ChoiceQuestionProps) => (
+  <div className="flex justify-center gap-4">
+    {question.options.map((option) => (
+      <button
+        key={option}
+        type="button"
+        aria-pressed={selected === option}
+        onClick={() => onAnswer(option)}
+        className={getOptionClassName(selected === option)}
+      >
+        {option}
+      </button>
+    ))}
+  </div>
+);
