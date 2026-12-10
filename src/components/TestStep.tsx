@@ -13,6 +13,7 @@ interface TestStepProps {
   remainingMs: number;
   isFirst: boolean;
   isLast: boolean;
+  canProceed: boolean;
   onSelect: (value: string) => void;
   onBack: () => void;
   onNext: () => void;
@@ -32,6 +33,7 @@ export const TestStep = ({
   remainingMs,
   isFirst,
   isLast,
+  canProceed,
   onSelect,
   onBack,
   onNext,
@@ -72,13 +74,15 @@ export const TestStep = ({
       <button type="button" onClick={onBack} disabled={isFirst} className={`${navButton} text-gray-900 hover:bg-gray-100`}>
         Back
       </button>
-      <span className="text-sm text-gray-500">{answeredLabel}</span>
+      <span className="text-sm text-gray-500" aria-live="polite">
+        {canProceed ? answeredLabel : 'Choose an answer to continue'}
+      </span>
       {isLast ? (
-        <button type="button" onClick={onFinish} className={`${navButton} bg-green-600 text-white hover:bg-green-700`}>
+        <button type="button" onClick={onFinish} disabled={!canProceed} className={`${navButton} bg-green-600 text-white hover:bg-green-700`}>
           Finish test
         </button>
       ) : (
-        <button type="button" onClick={onNext} className={`${navButton} bg-blue-500 text-white hover:bg-blue-600`}>
+        <button type="button" onClick={onNext} disabled={!canProceed} className={`${navButton} bg-blue-500 text-white hover:bg-blue-600`}>
           Next
         </button>
       )}

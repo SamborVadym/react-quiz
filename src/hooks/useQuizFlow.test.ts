@@ -63,6 +63,7 @@ describe('useQuizFlow', () => {
     act(() => result.current.test.start());
     const firstSet = result.current.test.questions;
     const firstCode = result.current.setCode;
+    act(() => result.current.test.select('any'));
     act(() => result.current.test.finish());
 
     act(() => jest.advanceTimersByTime(1000));
@@ -71,7 +72,9 @@ describe('useQuizFlow', () => {
     expect(result.current.stage).toBe('test');
     expect(result.current.test.questions).toEqual(firstSet);
     expect(result.current.test.countdownLabel).toBe('10:00');
+    expect(result.current.test.currentAnswer).toBeUndefined();
 
+    act(() => result.current.test.select('any'));
     act(() => result.current.test.finish());
     expect(result.current.attemptRows).toHaveLength(2);
     expect(result.current.attemptRows.every(({ setCode }) => setCode === firstCode)).toBe(true);
@@ -83,6 +86,7 @@ describe('useQuizFlow', () => {
     completeQuestionnaire(result);
     act(() => result.current.test.start());
     const firstIds = result.current.test.questions.map(({ id }) => id);
+    act(() => result.current.test.select('any'));
     act(() => result.current.test.finish());
 
     value = 0.8;

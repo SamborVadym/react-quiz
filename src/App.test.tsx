@@ -21,6 +21,19 @@ const questionAt = (index: number) => {
   return question;
 };
 
+const wrongOption = (index: number) => {
+  const question = questionAt(index);
+  return question.options.find((option) => option !== question.correct) ?? '';
+};
+
+/** Answers questions from `startIndex` to the end with wrong options and finishes the test. */
+const answerRestWrongAndFinish = async (user: ReturnType<typeof userEvent.setup>, startIndex: number) => {
+  for (let index = startIndex; index < questionSet.length; index += 1) {
+    await user.click(screen.getByRole('radio', { name: wrongOption(index) }));
+    await user.click(screen.getByRole('button', { name: index === questionSet.length - 1 ? 'Finish test' : 'Next' }));
+  }
+};
+
 const heading = () => screen.getAllByRole('heading')[0];
 
 const fillQuestionnaire = async (user: ReturnType<typeof userEvent.setup>, student = false) => {
@@ -76,7 +89,14 @@ describe('App', () => {
     const first = questionAt(0);
     const second = questionAt(1);
     expect(screen.getByRole('heading', { name: first.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByText('Choose an answer to continue')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { name: first.title })).toBeInTheDocument();
+
     await user.click(screen.getByRole('radio', { name: first.correct }));
+    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+    expect(screen.getByText('Answered 1 of 10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     const wrong = second.options.find((option) => option !== second.correct) ?? '';
@@ -87,15 +107,13 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(65_000));
     expect(timer).toHaveTextContent('08:55');
 
-    for (let index = 1; index < questionSet.length; index += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-    }
-    expect(screen.getByText('Answered 2 of 10')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await answerRestWrongAndFinish(user, 2);
 
     expect(screen.getByRole('heading', { name: 'Olena Kovalenko' })).toBeInTheDocument();
     expect(screen.getByText(/Correct: 1 · Wrong: 9/)).toBeInTheDocument();
-    expect(screen.getByText('(8 unanswered)', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(/unanswered/)).not.toBeInTheDocument();
     expect(screen.getByText(/Finished in 1 min 0\d s/)).toBeInTheDocument();
 
     const questionnaire = screen.getByRole('heading', { name: 'Questionnaire' }).closest('section') as HTMLElement;
@@ -103,7 +121,7 @@ describe('App', () => {
 
     const answers = screen.getByRole('heading', { name: 'Answers' }).closest('section') as HTMLElement;
     expect(within(answers).getAllByRole('listitem')).toHaveLength(10);
-    expect(within(answers).getAllByText('no answer')).toHaveLength(8);
+    expect(within(answers).queryByText('no answer')).not.toBeInTheDocument();
     expect(within(answers).getByText(second.correct)).toBeInTheDocument();
 
     const history = screen.getByRole('table');
@@ -121,10 +139,7 @@ describe('App', () => {
     await fillQuestionnaire(user);
     await user.click(screen.getByRole('button', { name: 'Start test' }));
     act(() => jest.advanceTimersByTime(5000));
-    for (let index = 1; index < questionSet.length; index += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-    }
-    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+    await answerRestWrongAndFinish(user, 0);
 
     await user.click(screen.getByRole('button', { name: 'Retry same questions' }));
     expect(screen.getByRole('timer')).toHaveTextContent('10:00');
@@ -133,11 +148,10 @@ describe('App', () => {
       ...questionAt(0).options,
     ]);
 
+    expect(screen.getByRole('radio', { name: wrongOption(0) })).not.toBeChecked();
     await user.click(screen.getByRole('radio', { name: questionAt(0).correct }));
-    for (let index = 1; index < questionSet.length; index += 1) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-    }
-    await user.click(screen.getByRole('button', { name: 'Finish test' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await answerRestWrongAndFinish(user, 1);
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(3);
 
     jest.spyOn(Math, 'random').mockReturnValue(0.9);

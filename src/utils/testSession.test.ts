@@ -162,7 +162,9 @@ describe('getTestView', () => {
       answeredLabel: 'Answered 2 of 3',
       isFirst: false,
       isLast: false,
+      canProceed: true,
     });
+    expect(getTestView(miniTest.questions, { ...running, step: 2, answers: { q1: '4' } }).canProceed).toBe(false);
     expect(view.currentQuestion?.id).toBe('q2');
   });
 
