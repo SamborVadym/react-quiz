@@ -62,28 +62,35 @@ export const TestResults = ({
     <ResultList items={result.items} />
     <AttemptHistory rows={attempts} />
 
-    <div className="flex flex-wrap justify-center gap-3">
-      <button
-        type="button"
-        onClick={onRetry}
-        className="rounded-md bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600"
-      >
-        Retry same questions
-      </button>
-      <button
-        type="button"
-        onClick={onNewTest}
-        className="rounded-md border border-blue-500 px-4 py-2 font-medium text-blue-600 hover:bg-blue-50"
-      >
-        New questions
-      </button>
-      <button
-        type="button"
-        onClick={onRestart}
-        className="rounded-md bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
-      >
-        New participant
-      </button>
-    </div>
+    <section aria-labelledby="next-attempt-title" className="flex flex-col items-center gap-3 text-center">
+      <div>
+        <h2 id="next-attempt-title" className="text-base font-semibold text-gray-900">
+          Try again as {name}
+        </h2>
+        <p className="text-sm text-gray-600">Your questionnaire answers are kept, so the test starts right away.</p>
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={onNewTest}
+          className="rounded-md bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600"
+        >
+          New questions
+        </button>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md border border-blue-500 px-4 py-2 font-medium text-blue-600 hover:bg-blue-50"
+        >
+          Same questions again
+        </button>
+      </div>
+      <p className="text-sm text-gray-600">
+        Not {name}?{' '}
+        <button type="button" onClick={onRestart} className="font-medium text-blue-600 underline hover:text-blue-700">
+          Start as a new participant
+        </button>
+      </p>
+    </section>
   </div>
 );

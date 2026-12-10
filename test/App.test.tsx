@@ -131,7 +131,7 @@ describe('App', () => {
 
     expect(screen.getByText(`Question set #${formatSeed(toSeed(RANDOM_VALUE))}`)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'New participant' }));
+    await user.click(screen.getByRole('button', { name: 'Start as a new participant' }));
     expect(screen.getByRole('heading', { name: 'What is your first name?' })).toBeInTheDocument();
   });
 
@@ -142,7 +142,10 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(5000));
     await answerRestWrongAndFinish(user, 0);
 
-    await user.click(screen.getByRole('button', { name: 'Retry same questions' }));
+    expect(screen.getByRole('heading', { name: 'Try again as Olena Kovalenko' })).toBeInTheDocument();
+    expect(screen.getByText('Not Olena Kovalenko?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Same questions again' }));
+    expect(screen.queryByRole('heading', { name: 'What is your first name?' })).not.toBeInTheDocument();
     expect(screen.getByRole('timer')).toHaveTextContent('10:00');
     expect(screen.getByRole('heading', { name: questionAt(0).title })).toBeInTheDocument();
     expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual([
@@ -159,6 +162,7 @@ describe('App', () => {
     const newSet = buildQuestionSet(generalKnowledgeTest, toSeed(0.9));
     await user.click(screen.getByRole('button', { name: 'New questions' }));
     expect(screen.getByRole('heading', { name: newSet[0]?.title ?? '' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'What is your first name?' })).not.toBeInTheDocument();
   });
 
   it('finishes automatically when 10 minutes run out', async () => {
