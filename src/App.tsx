@@ -1,33 +1,64 @@
-import { CompletionScreen } from './components/CompletionScreen';
-import { ProgressBar } from './components/ProgressBar';
-import { QuestionView } from './components/QuestionView';
-import { QuizHeader } from './components/QuizHeader';
-import { useQuiz } from './hooks/useQuiz';
+import { Card } from './components/Card';
+import { ProfileStep } from './components/ProfileStep';
+import { TestIntro } from './components/TestIntro';
+import { TestResults } from './components/TestResults';
+import { TestStep } from './components/TestStep';
+import { useQuizFlow } from './hooks/useQuizFlow';
 
 export const App = () => {
-  const quiz = useQuiz();
+  const flow = useQuizFlow();
+  const { quiz, test } = flow;
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="flex w-full max-w-lg flex-col gap-6 rounded-lg bg-white p-6 shadow-xl">
-        <QuizHeader
-          title="Health check"
+    <Card>
+      {flow.stage === 'profile' && quiz.currentQuestion && (
+        <ProfileStep
+          question={quiz.currentQuestion}
+          answer={quiz.currentAnswer}
           stepLabel={quiz.stepLabel}
+          progress={quiz.progress}
           canGoBack={quiz.canGoBack}
           onBack={quiz.goBack}
+          onAnswer={quiz.answer}
         />
-        <ProgressBar value={quiz.progress} label="Quiz progress" />
-        {quiz.currentQuestion ? (
-          <QuestionView
-            key={quiz.currentQuestion.id}
-            question={quiz.currentQuestion}
-            answer={quiz.currentAnswer}
-            onAnswer={quiz.answer}
-          />
-        ) : (
-          <CompletionScreen totalTime={quiz.totalTimeLabel} onReset={quiz.reset} />
-        )}
-      </div>
-    </main>
+      )}
+      {flow.stage === 'intro' && (
+        <TestIntro
+          name={flow.name}
+          title={test.title}
+          questionCount={test.total}
+          timeLimitLabel={test.timeLimitLabel}
+          onStart={test.start}
+        />
+      )}
+      {flow.stage === 'test' && test.currentQuestion && (
+        <TestStep
+          question={test.currentQuestion}
+          answer={test.currentAnswer}
+          stepLabel={test.stepLabel}
+          progress={test.progress}
+          answeredLabel={test.answeredLabel}
+          countdownLabel={test.countdownLabel}
+          remainingMs={test.remainingMs}
+          isFirst={test.isFirst}
+          isLast={test.isLast}
+          onSelect={test.select}
+          onBack={test.back}
+          onNext={test.next}
+          onFinish={test.finish}
+        />
+      )}
+      {flow.stage === 'results' && (
+        <TestResults
+          name={flow.name}
+          profile={flow.profile}
+          result={flow.result}
+          timedOut={flow.timedOut}
+          timeSpentLabel={flow.timeSpentLabel}
+          attempts={flow.attemptRows}
+          onRestart={flow.restart}
+        />
+      )}
+    </Card>
   );
 };

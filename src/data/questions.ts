@@ -3,6 +3,8 @@ export type Answers = Readonly<Record<string, string>>;
 interface BaseQuestion {
   id: string;
   title: string;
+  /** Short name used in the results summary. */
+  label: string;
   hint?: string;
   /** When present, the question is shown only if this returns true for the current answers. */
   showIf?: (answers: Answers) => boolean;
@@ -27,23 +29,39 @@ export type Question = ChoiceQuestion | SingleVariantQuestion | TextQuestion;
 
 export const questions: readonly Question[] = [
   {
-    id: 'sex',
-    type: 'choice',
-    title: 'What is your sex assigned at birth?',
-    hint: 'Choose one option.',
-    options: ['Male', 'Female'],
-  },
-  {
-    id: 'pregnancy',
-    type: 'single-variant',
-    title: 'Are you currently pregnant or breastfeeding?',
-    options: ['Yes', 'No'],
-    showIf: (answers) => answers.sex === 'Female',
-  },
-  {
-    id: 'allergies',
+    id: 'firstName',
     type: 'text',
-    title: 'Do you have any known allergies?',
-    placeholder: 'e.g. penicillin, peanuts or "none"',
+    title: 'What is your first name?',
+    label: 'First name',
+    placeholder: 'e.g. Olena',
+  },
+  {
+    id: 'lastName',
+    type: 'text',
+    title: 'What is your last name?',
+    label: 'Last name',
+    placeholder: 'e.g. Kovalenko',
+  },
+  {
+    id: 'ageGroup',
+    type: 'single-variant',
+    title: 'How old are you?',
+    label: 'Age',
+    options: ['Under 18', '18–30', '31–50', 'Over 50'],
+  },
+  {
+    id: 'isStudent',
+    type: 'choice',
+    title: 'Are you a student?',
+    label: 'Student',
+    options: ['Yes', 'No'],
+  },
+  {
+    id: 'studyField',
+    type: 'text',
+    title: 'What do you study?',
+    label: 'Field of study',
+    placeholder: 'e.g. Computer science',
+    showIf: (answers) => answers.isStudent === 'Yes',
   },
 ];

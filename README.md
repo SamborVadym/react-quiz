@@ -1,12 +1,14 @@
 # React Quiz
 
-A short health quiz with conditional questions, built with React 19, TypeScript and Vite.
+A questionnaire followed by a timed general knowledge test, built with React 19, TypeScript and Vite.
 
 **Live demo:** https://samborvadym.github.io/react-quiz/
 
-- The pregnancy question appears only when "Female" is selected; switching back to "Male" removes it and its answer.
-- Progress, answers and time spent per question are kept in `sessionStorage`, so a page reload continues where you left off.
-- Back keeps your previous answers, and the completion screen shows the total time.
+1. **Questionnaire**: first name, last name and a few details. "What do you study?" appears only for students.
+2. **Timed test**: 15 general knowledge questions with one correct answer each and 10 minutes for the whole test. The timer starts with the test; when it runs out the test finishes automatically and unanswered questions count as wrong.
+3. **Results**: who took the test, correct and wrong answers, the full list with your answer and the correct one, and a history of all attempts ranked by score (saved in `localStorage`, so it is visible only in this browser).
+
+Progress is kept in `sessionStorage`, so a page reload continues where you left off, and the timer keeps running.
 
 ## Tech stack
 
@@ -47,9 +49,9 @@ Then open http://localhost:5173.
 ```
 src/
   components/  presentational components, render only
-  hooks/       state and behaviour (useQuiz, useStepTimer, useTextAnswer, useOptionDraft)
-  utils/       pure functions (quiz logic, storage, formatting)
-  data/        quiz questions and their types
+  hooks/       state and behaviour (useQuizFlow, useQuiz, useTest, useCountdown, useAttemptHistory, ...)
+  utils/       pure functions (questionnaire, test session and grading, history, storage, formatting)
+  data/        questionnaire and test questions
 ```
 
-Questions live in `src/data/questions.ts`. A question with `showIf` is shown only when that function returns `true` for the current answers.
+Questionnaire questions live in `src/data/questions.ts`; a question with `showIf` is shown only when that function returns `true` for the current answers. Test questions, correct answers and the time limit live in `src/data/testDefinition.ts`.

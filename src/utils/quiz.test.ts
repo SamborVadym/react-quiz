@@ -1,7 +1,9 @@
-import { questions } from '../data/questions';
+import { healthQuestions as questions } from '../test-utils/fixtures';
 import {
   addTime,
   formatStepLabel,
+  getDisplayName,
+  getProfileSummary,
   getProgress,
   getQuizView,
   getTotalTime,
@@ -137,5 +139,22 @@ describe('getQuizView', () => {
       stepLabel: 'Done',
       totalTimeLabel: '1 min 05 s',
     });
+  });
+});
+
+describe('getProfileSummary', () => {
+  it('lists answered visible questions with their labels', () => {
+    expect(getProfileSummary(questions, { sex: 'Male', pregnancy: 'Yes', allergies: 'none' })).toEqual([
+      { label: 'Sex', value: 'Male' },
+      { label: 'Allergies', value: 'none' },
+    ]);
+  });
+});
+
+describe('getDisplayName', () => {
+  it('joins first and last name', () => {
+    expect(getDisplayName({ firstName: 'Olena', lastName: 'Kovalenko' })).toBe('Olena Kovalenko');
+    expect(getDisplayName({ firstName: 'Olena' })).toBe('Olena');
+    expect(getDisplayName({})).toBe('Anonymous');
   });
 });

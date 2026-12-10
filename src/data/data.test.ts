@@ -1,0 +1,26 @@
+import { questions } from './questions';
+import { generalKnowledgeTest } from './testDefinition';
+
+describe('test definition', () => {
+  it('has unique ids and a correct answer among the options', () => {
+    const ids = generalKnowledgeTest.questions.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const question of generalKnowledgeTest.questions) {
+      expect(question.options).toContain(question.correct);
+      expect(new Set(question.options).size).toBe(question.options.length);
+    }
+  });
+
+  it('gives 10 minutes for the whole test', () => {
+    expect(generalKnowledgeTest.timeLimitMs).toBe(10 * 60 * 1000);
+  });
+});
+
+describe('questionnaire', () => {
+  it('asks the field of study only for students', () => {
+    const studyField = questions.find(({ id }) => id === 'studyField');
+    expect(studyField?.showIf?.({ isStudent: 'Yes' })).toBe(true);
+    expect(studyField?.showIf?.({ isStudent: 'No' })).toBe(false);
+  });
+});

@@ -1,17 +1,24 @@
 import { initialQuizState, type QuizState } from './quiz';
 
 export const STORAGE_KEY = 'react-quiz:state';
+export const TEST_STORAGE_KEY = 'react-quiz:test';
 
-const isRecordOf = <T,>(value: unknown, isItem: (item: unknown) => item is T): value is Record<string, T> =>
+export const isRecordOf = <T,>(
+  value: unknown,
+  isItem: (item: unknown) => item is T,
+): value is Record<string, T> =>
   typeof value === 'object' &&
   value !== null &&
   !Array.isArray(value) &&
   Object.values(value).every(isItem);
 
-const isString = (value: unknown): value is string => typeof value === 'string';
+export const isString = (value: unknown): value is string => typeof value === 'string';
 
-const isNonNegativeNumber = (value: unknown): value is number =>
+export const isNonNegativeNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+export const isNonNegativeInteger = (value: unknown): value is number =>
+  Number.isInteger(value) && isNonNegativeNumber(value);
 
 export const isQuizState = (value: unknown): value is QuizState => {
   if (typeof value !== 'object' || value === null) {
@@ -21,28 +28,40 @@ export const isQuizState = (value: unknown): value is QuizState => {
   const { step, answers, times } = value as Record<string, unknown>;
 
   return (
-    Number.isInteger(step) &&
-    isNonNegativeNumber(step) &&
+    isNonNegativeInteger(step) &&
     isRecordOf(answers, isString) &&
     isRecordOf(times, isNonNegativeNumber)
   );
 };
 
-export const loadQuizState = (storage: Storage): QuizState => {
+/** Reads and validates JSON from storage, falling back when it is missing, broken or invalid. */
+export const loadFromStorage = <T,>(
+  storage: Storage,
+  key: string,
+  isValid: (value: unknown) => value is T,
+  fallback: T,
+): T => {
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(key);
     const parsed: unknown = raw === null ? null : JSON.parse(raw);
 
-    return isQuizState(parsed) ? parsed : initialQuizState;
+    return isValid(parsed) ? parsed : fallback;
   } catch {
-    return initialQuizState;
+    return fallback;
   }
 };
 
-export const saveQuizState = (storage: Storage, state: QuizState): void => {
+export const saveToStorage = (storage: Storage, key: string, value: unknown): void => {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage can be full or disabled (e.g. private mode); the quiz still works without it.
+    // Storage can be full or disabled (e.g. private mode); the app still works without it.
   }
+};
+
+export const loadQuizState = (storage: Storage): QuizState =>
+  loadFromStorage(storage, STORAGE_KEY, isQuizState, initialQuizState);
+
+export const saveQuizState = (storage: Storage, state: QuizState): void => {
+  saveToStorage(storage, STORAGE_KEY, state);
 };
