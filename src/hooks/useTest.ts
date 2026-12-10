@@ -42,12 +42,12 @@ export const useTest = ({
     saveToStorage(storage, TEST_STORAGE_KEY, state);
   }, [storage, state]);
 
-  const finish = useCallback(() => dispatch({ type: 'finish', now: now() }), [now]);
-  const remaining = useCountdown(getDeadline(test, state), finish, now);
+  const expire = useCallback(() => dispatch({ type: 'finish', now: now() }), [now]);
+  const remaining = useCountdown(getDeadline(test, state), expire, now);
   const remainingMs = Math.min(remaining ?? test.timeLimitMs, test.timeLimitMs);
   const questions = useMemo(() => buildQuestionSet(test, state.seed), [test, state.seed]);
   const view = useMemo(() => getTestView(questions, state), [questions, state]);
-  const { currentQuestion } = view;
+  const { currentQuestion, canProceed } = view;
 
   const select = useCallback(
     (value: string) => {
@@ -70,9 +70,18 @@ export const useTest = ({
     start: useCallback(() => dispatch({ type: 'start', now: now(), seed: toSeed(random()) }), [now, random]),
     retry: useCallback(() => dispatch({ type: 'retry', now: now() }), [now]),
     select,
-    next: useCallback(() => dispatch({ type: 'next' }), []),
+    next: useCallback(() => {
+      if (canProceed) {
+        dispatch({ type: 'next' });
+      }
+    }, [canProceed]),
     back: useCallback(() => dispatch({ type: 'back' }), []),
-    finish,
+    /** Manual finish; only once the current question is answered. Time-outs finish regardless. */
+    finish: useCallback(() => {
+      if (canProceed) {
+        dispatch({ type: 'finish', now: now() });
+      }
+    }, [canProceed, now]),
     reset: useCallback(() => dispatch({ type: 'reset' }), []),
   };
 };

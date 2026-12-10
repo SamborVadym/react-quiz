@@ -77,6 +77,7 @@ describe('useTest', () => {
     expect(result.current.state).toMatchObject({ status: 'running', startedAt: 50_000, answers: {} });
     expect(result.current.questions).toEqual(firstSet);
 
+    act(() => result.current.select('x'));
     act(() => result.current.finish());
     seedSource = 0.75;
     act(() => result.current.start());
@@ -91,6 +92,32 @@ describe('useTest', () => {
     act(() => result.current.start());
     expect(result.current.state.seed).toBe(Math.floor(0.5 * 0xffff_ffff));
     spy.mockRestore();
+  });
+
+  it('does not go next or finish manually until the current question is answered', () => {
+    const { result } = setup();
+
+    act(() => result.current.start());
+    expect(result.current.canProceed).toBe(false);
+
+    act(() => result.current.next());
+    act(() => result.current.finish());
+    expect(result.current.state).toMatchObject({ status: 'running', step: 0 });
+
+    act(() => result.current.select(result.current.questions[0]?.options[0] ?? ''));
+    expect(result.current.canProceed).toBe(true);
+    act(() => result.current.next());
+    expect(result.current.state.step).toBe(1);
+    expect(result.current.canProceed).toBe(false);
+  });
+
+  it('still finishes on time-out with unanswered questions', () => {
+    const { result } = setup();
+
+    act(() => result.current.start());
+    act(() => jest.advanceTimersByTime(60_000));
+
+    expect(result.current.state).toMatchObject({ status: 'finished', timedOut: true, answers: {} });
   });
 
   it('ignores select when there is no current question and resets', () => {

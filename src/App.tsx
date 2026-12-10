@@ -43,6 +43,7 @@ export const App = () => {
           remainingMs={test.remainingMs}
           isFirst={test.isFirst}
           isLast={test.isLast}
+          canProceed={test.canProceed}
           onSelect={test.select}
           onBack={test.back}
           onNext={test.next}

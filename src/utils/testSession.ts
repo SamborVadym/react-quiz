@@ -166,6 +166,8 @@ export interface TestView {
   answeredLabel: string;
   isFirst: boolean;
   isLast: boolean;
+  /** Next/Finish are allowed only after the current question is answered. */
+  canProceed: boolean;
 }
 
 export const getTestView = (questions: readonly TestQuestion[], state: TestState): TestView => {
@@ -174,9 +176,11 @@ export const getTestView = (questions: readonly TestQuestion[], state: TestState
   const currentQuestion = questions[step];
   const answeredCount = questions.filter(({ id }) => state.answers[id] !== undefined).length;
 
+  const currentAnswer = currentQuestion ? state.answers[currentQuestion.id] : undefined;
+
   return {
     currentQuestion,
-    currentAnswer: currentQuestion ? state.answers[currentQuestion.id] : undefined,
+    currentAnswer,
     step,
     total,
     stepLabel: `${step + 1} / ${total}`,
@@ -185,6 +189,7 @@ export const getTestView = (questions: readonly TestQuestion[], state: TestState
     answeredLabel: `Answered ${answeredCount} of ${total}`,
     isFirst: step === 0,
     isLast: step >= total - 1,
+    canProceed: currentAnswer !== undefined,
   };
 };
 
