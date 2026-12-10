@@ -1,4 +1,5 @@
 import type { ChoiceQuestion as ChoiceQuestionData } from '../data/questions';
+import { getOptionClassName } from '../utils/styles';
 
 interface ChoiceQuestionProps {
   question: ChoiceQuestionData;
@@ -14,11 +15,7 @@ export const ChoiceQuestion = ({ question, selected, onAnswer }: ChoiceQuestionP
         type="button"
         aria-pressed={selected === option}
         onClick={() => onAnswer(option)}
-        className={`min-w-28 rounded-md border px-4 py-2 font-medium transition-colors ${
-          selected === option
-            ? 'border-blue-500 bg-blue-500 text-white'
-            : 'border-gray-300 bg-white text-gray-900 hover:bg-gray-50'
-        }`}
+        className={getOptionClassName(selected === option)}
       >
         {option}
       </button>

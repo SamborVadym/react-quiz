@@ -3,6 +3,7 @@ import {
   addTime,
   formatStepLabel,
   getProgress,
+  getQuizView,
   getTotalTime,
   getVisibleQuestions,
   initialQuizState,
@@ -101,5 +102,40 @@ describe('reduceQuiz', () => {
   it('resets to the initial state', () => {
     const state: QuizState = { step: 2, answers: { sex: 'Male' }, times: { sex: 1 } };
     expect(reduce(state, { type: 'reset' })).toBe(initialQuizState);
+  });
+});
+
+describe('getQuizView', () => {
+  it('describes the first question', () => {
+    expect(getQuizView(questions, initialQuizState)).toMatchObject({
+      currentAnswer: undefined,
+      step: 0,
+      total: 2,
+      isComplete: false,
+      canGoBack: false,
+      progress: 0,
+      totalTime: 0,
+      stepLabel: '1 / 2',
+      totalTimeLabel: '0 s',
+    });
+  });
+
+  it('exposes the saved answer of the current question', () => {
+    const view = getQuizView(questions, { step: 1, answers: { sex: 'Female', pregnancy: 'Yes' }, times: {} });
+    expect(view.currentQuestion?.id).toBe('pregnancy');
+    expect(view).toMatchObject({ currentAnswer: 'Yes', canGoBack: true, stepLabel: '2 / 3' });
+  });
+
+  it('clamps an out-of-range step to completion', () => {
+    const view = getQuizView(questions, { step: 9, answers: { sex: 'Male' }, times: { sex: 65_000 } });
+    expect(view).toMatchObject({
+      currentQuestion: undefined,
+      step: 2,
+      isComplete: true,
+      canGoBack: false,
+      progress: 100,
+      stepLabel: 'Done',
+      totalTimeLabel: '1 min 05 s',
+    });
   });
 });

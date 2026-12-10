@@ -1,13 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { questions as defaultQuestions, type Question } from '../data/questions';
-import {
-  getProgress,
-  getTotalTime,
-  getVisibleQuestions,
-  reduceQuiz,
-  type QuizAction,
-  type QuizState,
-} from '../utils/quiz';
+import { getQuizView, reduceQuiz, type QuizAction, type QuizState } from '../utils/quiz';
 import { loadQuizState, saveQuizState } from '../utils/storage';
 import { useStepTimer } from './useStepTimer';
 
@@ -33,14 +26,8 @@ export const useQuiz = ({
     saveQuizState(storage, state);
   }, [storage, state]);
 
-  const visibleQuestions = useMemo(
-    () => getVisibleQuestions(questions, state.answers),
-    [questions, state.answers],
-  );
-  const total = visibleQuestions.length;
-  const step = Math.min(state.step, total);
-  const currentQuestion = visibleQuestions[step];
-  const isComplete = currentQuestion === undefined;
+  const view = useMemo(() => getQuizView(questions, state), [questions, state]);
+  const { currentQuestion, step } = view;
 
   const answer = useCallback(
     (value: string) => {
@@ -62,17 +49,5 @@ export const useQuiz = ({
     dispatch({ type: 'reset' });
   }, [takeElapsed]);
 
-  return {
-    currentQuestion,
-    currentAnswer: currentQuestion ? state.answers[currentQuestion.id] : undefined,
-    step,
-    total,
-    isComplete,
-    canGoBack: !isComplete && step > 0,
-    progress: getProgress(step, total),
-    totalTime: getTotalTime(state.times),
-    answer,
-    goBack,
-    reset,
-  };
+  return { ...view, answer, goBack, reset };
 };

@@ -1,4 +1,5 @@
 import type { Answers, Question } from '../data/questions';
+import { formatDuration } from './format';
 
 export interface QuizState {
   /** Index into the visible questions; equal to their count once the quiz is complete. */
@@ -71,3 +72,40 @@ export const reduceQuiz = (
 
 export const formatStepLabel = (step: number, total: number): string =>
   step >= total ? 'Done' : `${step + 1} / ${total}`;
+
+export interface QuizView {
+  currentQuestion: Question | undefined;
+  currentAnswer: string | undefined;
+  step: number;
+  total: number;
+  isComplete: boolean;
+  canGoBack: boolean;
+  progress: number;
+  totalTime: number;
+  stepLabel: string;
+  totalTimeLabel: string;
+}
+
+/** Derives everything the UI needs from the quiz state; clamps a step restored out of range. */
+export const getQuizView = (questions: readonly Question[], state: QuizState): QuizView => {
+  const visibleQuestions = getVisibleQuestions(questions, state.answers);
+  const total = visibleQuestions.length;
+  const step = Math.min(state.step, total);
+  const currentQuestion = visibleQuestions[step];
+  const isComplete = currentQuestion === undefined;
+
+  const totalTime = getTotalTime(state.times);
+
+  return {
+    currentQuestion,
+    currentAnswer: currentQuestion ? state.answers[currentQuestion.id] : undefined,
+    step,
+    total,
+    isComplete,
+    canGoBack: !isComplete && step > 0,
+    progress: getProgress(step, total),
+    totalTime,
+    stepLabel: formatStepLabel(step, total),
+    totalTimeLabel: formatDuration(totalTime),
+  };
+};

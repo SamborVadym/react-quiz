@@ -1,5 +1,6 @@
 import type { TextQuestion as TextQuestionData } from '../data/questions';
 import { useTextAnswer } from '../hooks/useTextAnswer';
+import { getAnswerInputId } from '../utils/format';
 import { NextButton } from './NextButton';
 
 interface TextQuestionProps {
@@ -10,7 +11,7 @@ interface TextQuestionProps {
 
 export const TextQuestion = ({ question, initialValue, onAnswer }: TextQuestionProps) => {
   const { value, canSubmit, handleChange, handleSubmit } = useTextAnswer(initialValue ?? '', onAnswer);
-  const inputId = `answer-${question.id}`;
+  const inputId = getAnswerInputId(question.id);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">

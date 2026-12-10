@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { normalizeTextAnswer } from '../utils/format';
 
 export const useTextAnswer = (initialValue: string, onSubmit: (value: string) => void) => {
   const [value, setValue] = useState(initialValue);
-  const trimmed = value.trim();
+  const answer = normalizeTextAnswer(value);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setValue(event.target.value);
@@ -10,10 +11,10 @@ export const useTextAnswer = (initialValue: string, onSubmit: (value: string) =>
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (trimmed) {
-      onSubmit(trimmed);
+    if (answer) {
+      onSubmit(answer);
     }
   };
 
-  return { value, canSubmit: trimmed.length > 0, handleChange, handleSubmit };
+  return { value, canSubmit: answer.length > 0, handleChange, handleSubmit };
 };

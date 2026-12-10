@@ -6,3 +6,8 @@ export const formatDuration = (ms: number): string => {
 
   return minutes === 0 ? `${seconds} s` : `${minutes} min ${String(seconds).padStart(2, '0')} s`;
 };
+
+/** Trims and collapses inner whitespace of a free-text answer. */
+export const normalizeTextAnswer = (value: string): string => value.trim().replace(/\s+/g, ' ');
+
+export const getAnswerInputId = (questionId: string): string => `answer-${questionId}`;

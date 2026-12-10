@@ -3,8 +3,6 @@ import { ProgressBar } from './components/ProgressBar';
 import { QuestionView } from './components/QuestionView';
 import { QuizHeader } from './components/QuizHeader';
 import { useQuiz } from './hooks/useQuiz';
-import { formatDuration } from './utils/format';
-import { formatStepLabel } from './utils/quiz';
 
 export const App = () => {
   const quiz = useQuiz();
@@ -14,7 +12,7 @@ export const App = () => {
       <div className="flex w-full max-w-lg flex-col gap-6 rounded-lg bg-white p-6 shadow-xl">
         <QuizHeader
           title="Health check"
-          stepLabel={formatStepLabel(quiz.step, quiz.total)}
+          stepLabel={quiz.stepLabel}
           canGoBack={quiz.canGoBack}
           onBack={quiz.goBack}
         />
@@ -27,7 +25,7 @@ export const App = () => {
             onAnswer={quiz.answer}
           />
         ) : (
-          <CompletionScreen totalTime={formatDuration(quiz.totalTime)} onReset={quiz.reset} />
+          <CompletionScreen totalTime={quiz.totalTimeLabel} onReset={quiz.reset} />
         )}
       </div>
     </main>

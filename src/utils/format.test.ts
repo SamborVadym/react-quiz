@@ -1,4 +1,4 @@
-import { formatDuration } from './format';
+import { formatDuration, getAnswerInputId, normalizeTextAnswer } from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -10,5 +10,18 @@ describe('formatDuration', () => {
     [125_400, '2 min 05 s'],
   ])('%i ms → %s', (ms, expected) => {
     expect(formatDuration(ms)).toBe(expected);
+  });
+});
+
+describe('normalizeTextAnswer', () => {
+  it('trims and collapses whitespace', () => {
+    expect(normalizeTextAnswer('  peanuts   and\n dust ')).toBe('peanuts and dust');
+    expect(normalizeTextAnswer('   ')).toBe('');
+  });
+});
+
+describe('getAnswerInputId', () => {
+  it('builds an input id from the question id', () => {
+    expect(getAnswerInputId('allergies')).toBe('answer-allergies');
   });
 });
