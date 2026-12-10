@@ -10,22 +10,20 @@ import { useQuiz } from './useQuiz';
 import { useTest } from './useTest';
 
 interface UseQuizFlowOptions {
-  sessionStorage?: Storage;
-  historyStorage?: Storage;
+  storage?: Storage;
   now?: () => number;
   random?: () => number;
 }
 
 /** Questionnaire first, then the timed test, then results and the attempt history. */
 export const useQuizFlow = ({
-  sessionStorage: session = sessionStorage,
-  historyStorage = localStorage,
+  storage = sessionStorage,
   now = Date.now,
   random = Math.random,
 }: UseQuizFlowOptions = {}) => {
-  const quiz = useQuiz({ questions, storage: session, now });
-  const test = useTest({ test: generalKnowledgeTest, storage: session, now, random });
-  const history = useAttemptHistory(historyStorage);
+  const quiz = useQuiz({ questions, storage, now });
+  const test = useTest({ test: generalKnowledgeTest, storage, now, random });
+  const history = useAttemptHistory(storage);
   const { record } = history;
 
   const stage = getFlowStage(quiz.isComplete, test.state.status);

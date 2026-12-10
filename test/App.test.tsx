@@ -56,7 +56,6 @@ describe('App', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     jest.useRealTimers();
-    localStorage.clear();
   });
 
   it('starts with the questionnaire', () => {
@@ -127,6 +126,8 @@ describe('App', () => {
     const history = screen.getByRole('table');
     expect(within(history).getByText('1 / 10')).toBeInTheDocument();
     expect(within(history).getByText('Olena Kovalenko').closest('tr')).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText('Kept for this browser tab only; closing the tab clears it.')).toBeInTheDocument();
+    expect(localStorage.length).toBe(0);
 
     expect(screen.getByText(`Question set #${formatSeed(toSeed(RANDOM_VALUE))}`)).toBeInTheDocument();
 

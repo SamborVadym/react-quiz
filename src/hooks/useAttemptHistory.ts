@@ -4,8 +4,8 @@ import { loadFromStorage, saveToStorage } from '../utils/storage';
 
 const emptyHistory: Attempt[] = [];
 
-/** Finished attempts kept in localStorage, so they are visible only in this browser. */
-export const useAttemptHistory = (storage: Storage = localStorage) => {
+/** Finished attempts kept in sessionStorage, so they last only for this browser tab. */
+export const useAttemptHistory = (storage: Storage = sessionStorage) => {
   const [attempts, setAttempts] = useState(() =>
     loadFromStorage(storage, HISTORY_STORAGE_KEY, isAttemptList, emptyHistory),
   );
