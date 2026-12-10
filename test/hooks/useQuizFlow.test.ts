@@ -8,7 +8,6 @@ describe('useQuizFlow', () => {
 
   afterEach(() => {
     jest.useRealTimers();
-    localStorage.clear();
   });
 
   const setup = (random = () => 0.3) => renderHook(() => useQuizFlow({ random }));

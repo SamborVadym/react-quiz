@@ -10,7 +10,7 @@ export const AttemptHistory = ({ rows }: AttemptHistoryProps) => (
     <h2 id="history-title" className="mb-1 text-base font-semibold text-gray-900">
       Results history
     </h2>
-    <p className="mb-2 text-xs text-gray-500">Saved in this browser only.</p>
+    <p className="mb-2 text-xs text-gray-500">Kept for this browser tab only; closing the tab clears it.</p>
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead className="text-gray-500">
