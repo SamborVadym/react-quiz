@@ -2,6 +2,8 @@
 
 A short health quiz with conditional questions, built with React 19, TypeScript and Vite.
 
+**Live demo:** https://samborvadym.github.io/react-quiz/
+
 - The pregnancy question appears only when "Female" is selected; switching back to "Male" removes it and its answer.
 - Progress, answers and time spent per question are kept in `sessionStorage`, so a page reload continues where you left off.
 - Back keeps your previous answers, and the completion screen shows the total time.
@@ -13,6 +15,7 @@ A short health quiz with conditional questions, built with React 19, TypeScript 
 - [oxlint](https://oxc.rs/docs/guide/usage/linter) (arrow functions only, via `func-style`)
 - [Jest 30](https://jestjs.io) + [@swc/jest](https://swc.rs/docs/usage/jest) + [React Testing Library](https://testing-library.com/docs/react-testing-library/intro), coverage threshold 95%
 - GitHub Actions CI: lint, type check, tests with coverage and build
+- Deployed to GitHub Pages on every push to `main`
 
 ## Getting started
 
