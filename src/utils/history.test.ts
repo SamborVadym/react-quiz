@@ -10,6 +10,7 @@ import {
 
 const attempt = (overrides: Partial<Attempt>): Attempt => ({
   id: 1,
+  seed: 35,
   name: 'Olena Kovalenko',
   correct: 5,
   total: 10,
@@ -33,6 +34,12 @@ describe('isAttempt', () => {
       expect(isAttempt(value)).toBe(false);
     },
   );
+
+  it('accepts attempts saved before seeds existed and rejects bad seeds', () => {
+    const { seed: _seed, ...legacy } = attempt({});
+    expect(isAttempt(legacy)).toBe(true);
+    expect(isAttempt({ ...attempt({}), seed: -1 })).toBe(false);
+  });
 
   it('rejects non-arrays', () => {
     expect(isAttemptList({})).toBe(false);
@@ -77,6 +84,7 @@ describe('getAttemptRows', () => {
 
     expect(rows[0]).toMatchObject({
       rank: 1,
+      setCode: '000000Z',
       name: 'Olena Kovalenko',
       score: '8 / 10',
       percent: '80%',
@@ -84,6 +92,8 @@ describe('getAttemptRows', () => {
       isCurrent: false,
     });
     expect(rows[0]?.date).toMatch(/\d/);
+    const { seed: _seed, ...legacy } = attempt({ id: 3 });
+    expect(getAttemptRows([legacy], undefined)[0]?.setCode).toBe('—');
     expect(rows[1]).toMatchObject({ rank: 2, time: "10 min 00 s (time's up)", isCurrent: true });
   });
 });

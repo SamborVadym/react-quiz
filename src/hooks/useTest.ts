@@ -4,6 +4,7 @@ import { loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/stora
 import {
   formatCountdown,
   getDeadline,
+  buildQuestionSet,
   getTestView,
   initialTestState,
   isTestState,
@@ -11,18 +12,26 @@ import {
   type TestAction,
   type TestState,
 } from '../utils/testSession';
+import { toSeed } from '../utils/random';
 import { useCountdown } from './useCountdown';
 
 interface UseTestOptions {
   test?: TestDefinition;
   storage?: Storage;
   now?: () => number;
+  /** Source of new seeds; injectable for tests. */
+  random?: () => number;
 }
 
 const loadTestState = (storage: Storage): TestState =>
   loadFromStorage(storage, TEST_STORAGE_KEY, isTestState, initialTestState);
 
-export const useTest = ({ test = generalKnowledgeTest, storage = sessionStorage, now = Date.now }: UseTestOptions = {}) => {
+export const useTest = ({
+  test = generalKnowledgeTest,
+  storage = sessionStorage,
+  now = Date.now,
+  random = Math.random,
+}: UseTestOptions = {}) => {
   const reducer = useCallback(
     (state: TestState, action: TestAction) => reduceTest(test, state, action),
     [test],
@@ -36,7 +45,8 @@ export const useTest = ({ test = generalKnowledgeTest, storage = sessionStorage,
   const finish = useCallback(() => dispatch({ type: 'finish', now: now() }), [now]);
   const remaining = useCountdown(getDeadline(test, state), finish, now);
   const remainingMs = Math.min(remaining ?? test.timeLimitMs, test.timeLimitMs);
-  const view = useMemo(() => getTestView(test, state), [test, state]);
+  const questions = useMemo(() => buildQuestionSet(test, state.seed), [test, state.seed]);
+  const view = useMemo(() => getTestView(questions, state), [questions, state]);
   const { currentQuestion } = view;
 
   const select = useCallback(
@@ -55,7 +65,10 @@ export const useTest = ({ test = generalKnowledgeTest, storage = sessionStorage,
     timeLimitLabel: formatCountdown(test.timeLimitMs),
     remainingMs,
     countdownLabel: formatCountdown(remainingMs),
-    start: useCallback(() => dispatch({ type: 'start', now: now() }), [now]),
+    questions,
+    poolSize: test.questions.length,
+    start: useCallback(() => dispatch({ type: 'start', now: now(), seed: toSeed(random()) }), [now, random]),
+    retry: useCallback(() => dispatch({ type: 'retry', now: now() }), [now]),
     select,
     next: useCallback(() => dispatch({ type: 'next' }), []),
     back: useCallback(() => dispatch({ type: 'back' }), []),

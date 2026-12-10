@@ -2,16 +2,19 @@ interface TestIntroProps {
   name: string;
   title: string;
   questionCount: number;
+  poolSize: number;
   timeLimitLabel: string;
   onStart: () => void;
 }
 
-export const TestIntro = ({ name, title, questionCount, timeLimitLabel, onStart }: TestIntroProps) => (
+export const TestIntro = ({ name, title, questionCount, poolSize, timeLimitLabel, onStart }: TestIntroProps) => (
   <section className="flex flex-col items-center gap-3 text-center">
     <h1 className="text-xl font-semibold text-gray-900">Thanks, {name}!</h1>
     <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
     <ul className="list-inside list-disc text-left text-gray-600">
-      <li>{questionCount} questions, one correct answer each</li>
+      <li>
+        {questionCount} random questions from a pool of {poolSize}, one correct answer each
+      </li>
       <li>{timeLimitLabel} for the whole test; the timer starts when you press Start</li>
       <li>When the time is up the test finishes automatically, and unanswered questions count as wrong</li>
     </ul>

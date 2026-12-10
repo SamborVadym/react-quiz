@@ -12,8 +12,10 @@ describe('test definition', () => {
     }
   });
 
-  it('gives 10 minutes for the whole test', () => {
+  it('gives 10 minutes for 10 questions picked from a larger pool', () => {
     expect(generalKnowledgeTest.timeLimitMs).toBe(10 * 60 * 1000);
+    expect(generalKnowledgeTest.questionsPerAttempt).toBe(10);
+    expect(generalKnowledgeTest.questions.length).toBeGreaterThanOrEqual(40);
   });
 });
 

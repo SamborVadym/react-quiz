@@ -11,6 +11,9 @@ interface TestResultsProps {
   timedOut: boolean;
   timeSpentLabel: string;
   attempts: AttemptRow[];
+  setCode: string;
+  onRetry: () => void;
+  onNewTest: () => void;
   onRestart: () => void;
 }
 
@@ -21,6 +24,9 @@ export const TestResults = ({
   timedOut,
   timeSpentLabel,
   attempts,
+  setCode,
+  onRetry,
+  onNewTest,
   onRestart,
 }: TestResultsProps) => (
   <div className="flex flex-col gap-6">
@@ -33,6 +39,7 @@ export const TestResults = ({
         Correct: {result.correct} · Wrong: {result.incorrect}
         {result.unanswered > 0 && ` (${result.unanswered} unanswered)`}
       </p>
+      <p className="text-xs text-gray-500">Question set #{setCode}</p>
       <p className={timedOut ? 'font-medium text-red-600' : 'text-gray-600'}>
         {timedOut ? `Time's up! Time spent: ${timeSpentLabel}` : `Finished in ${timeSpentLabel}`}
       </p>
@@ -55,12 +62,28 @@ export const TestResults = ({
     <ResultList items={result.items} />
     <AttemptHistory rows={attempts} />
 
-    <button
-      type="button"
-      onClick={onRestart}
-      className="self-center rounded-md bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
-    >
-      Start over
-    </button>
+    <div className="flex flex-wrap justify-center gap-3">
+      <button
+        type="button"
+        onClick={onRetry}
+        className="rounded-md bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600"
+      >
+        Retry same questions
+      </button>
+      <button
+        type="button"
+        onClick={onNewTest}
+        className="rounded-md border border-blue-500 px-4 py-2 font-medium text-blue-600 hover:bg-blue-50"
+      >
+        New questions
+      </button>
+      <button
+        type="button"
+        onClick={onRestart}
+        className="rounded-md bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
+      >
+        New participant
+      </button>
+    </div>
   </div>
 );

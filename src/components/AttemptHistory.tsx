@@ -17,6 +17,7 @@ export const AttemptHistory = ({ rows }: AttemptHistoryProps) => (
           <tr>
             <th className="py-1 pr-2">#</th>
             <th className="py-1 pr-2">Name</th>
+            <th className="py-1 pr-2">Set</th>
             <th className="py-1 pr-2">Score</th>
             <th className="py-1 pr-2">%</th>
             <th className="py-1 pr-2">Time</th>
@@ -28,6 +29,7 @@ export const AttemptHistory = ({ rows }: AttemptHistoryProps) => (
             <tr key={row.id} className={getAttemptRowClassName(row.isCurrent)} aria-current={row.isCurrent || undefined}>
               <td className="py-1 pr-2">{row.rank}</td>
               <td className="py-1 pr-2">{row.name}</td>
+              <td className="py-1 pr-2 font-mono text-xs">{row.setCode}</td>
               <td className="py-1 pr-2">{row.score}</td>
               <td className="py-1 pr-2">{row.percent}</td>
               <td className="py-1 pr-2">{row.time}</td>

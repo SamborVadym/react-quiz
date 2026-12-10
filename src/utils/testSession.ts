@@ -1,5 +1,6 @@
 import type { TestDefinition, TestQuestion } from '../data/testDefinition';
 import { formatDuration } from './format';
+import { createRandom, shuffle } from './random';
 import type { Attempt } from './history';
 import { isNonNegativeInteger, isNonNegativeNumber, isRecordOf, isString } from './storage';
 
@@ -12,10 +13,13 @@ export interface TestState {
   timedOut: boolean;
   step: number;
   answers: Readonly<Record<string, string>>;
+  /** Picks and orders the questions of this attempt; the same seed gives the same questions. */
+  seed: number;
 }
 
 export type TestAction =
-  | { type: 'start'; now: number }
+  | { type: 'start'; now: number; seed: number }
+  | { type: 'retry'; now: number }
   | { type: 'select'; questionId: string; value: string }
   | { type: 'next' }
   | { type: 'back' }
@@ -46,6 +50,7 @@ export const initialTestState: TestState = {
   timedOut: false,
   step: 0,
   answers: {},
+  seed: 0,
 };
 
 export const TIME_WARNING_MS = 60_000;
@@ -68,20 +73,40 @@ const finish = (test: TestDefinition, state: TestState, now: number): TestState 
   return { ...state, status: 'finished', finishedAt: timedOut ? deadline : now, timedOut };
 };
 
+/** Picks this attempt's questions from the pool and shuffles their options, deterministically by seed. */
+export const buildQuestionSet = (test: TestDefinition, seed: number): TestQuestion[] => {
+  const random = createRandom(seed);
+
+  return shuffle(test.questions, random)
+    .slice(0, test.questionsPerAttempt)
+    .map((question) => ({ ...question, options: shuffle(question.options, random) }));
+};
+
+const startAttempt = (now: number, seed: number): TestState => ({
+  ...initialTestState,
+  status: 'running',
+  startedAt: now,
+  seed,
+});
+
 export const reduceTest = (test: TestDefinition, state: TestState, action: TestAction): TestState => {
   if (action.type === 'reset') {
     return initialTestState;
   }
 
   if (action.type === 'start') {
-    return state.status === 'running' ? state : { ...initialTestState, status: 'running', startedAt: action.now };
+    return state.status === 'running' ? state : startAttempt(action.now, action.seed);
+  }
+
+  if (action.type === 'retry') {
+    return state.status === 'finished' ? startAttempt(action.now, state.seed) : state;
   }
 
   if (state.status !== 'running') {
     return state;
   }
 
-  const lastStep = test.questions.length - 1;
+  const lastStep = Math.min(test.questionsPerAttempt, test.questions.length) - 1;
 
   switch (action.type) {
     case 'select':
@@ -143,11 +168,11 @@ export interface TestView {
   isLast: boolean;
 }
 
-export const getTestView = (test: TestDefinition, state: TestState): TestView => {
-  const total = test.questions.length;
+export const getTestView = (questions: readonly TestQuestion[], state: TestState): TestView => {
+  const total = questions.length;
   const step = Math.min(state.step, Math.max(total - 1, 0));
-  const currentQuestion = test.questions[step];
-  const answeredCount = test.questions.filter(({ id }) => state.answers[id] !== undefined).length;
+  const currentQuestion = questions[step];
+  const answeredCount = questions.filter(({ id }) => state.answers[id] !== undefined).length;
 
   return {
     currentQuestion,
@@ -171,7 +196,7 @@ export const isTestState = (value: unknown): value is TestState => {
     return false;
   }
 
-  const { status, startedAt, finishedAt, timedOut, step, answers } = value as Record<string, unknown>;
+  const { status, startedAt, finishedAt, timedOut, step, answers, seed } = value as Record<string, unknown>;
 
   return (
     (status === 'idle' || status === 'running' || status === 'finished') &&
@@ -180,6 +205,7 @@ export const isTestState = (value: unknown): value is TestState => {
     typeof timedOut === 'boolean' &&
     isNonNegativeInteger(step) &&
     isRecordOf(answers, isString) &&
+    isNonNegativeInteger(seed) &&
     (status === 'idle' || startedAt !== null) &&
     (status !== 'finished' || finishedAt !== null)
   );
@@ -201,6 +227,7 @@ export const createAttempt = (name: string, state: TestState, result: TestResult
   state.status === 'finished' && state.startedAt !== null && state.finishedAt !== null
     ? {
         id: state.startedAt,
+        seed: state.seed,
         name,
         correct: result.correct,
         total: result.total,

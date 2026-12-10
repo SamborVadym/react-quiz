@@ -3,6 +3,7 @@ import type { TestDefinition } from '../data/testDefinition';
 export const miniTest: TestDefinition = {
   title: 'Mini test',
   timeLimitMs: 60_000,
+  questionsPerAttempt: 3,
   questions: [
     { id: 'q1', title: '2 + 2?', options: ['3', '4'], correct: '4' },
     { id: 'q2', title: 'Capital of France?', options: ['Paris', 'Rome'], correct: 'Paris' },

@@ -12,7 +12,9 @@ describe('useTest', () => {
     jest.useRealTimers();
   });
 
-  const setup = () => renderHook(() => useTest({ test: miniTest, storage: sessionStorage }));
+  let seedSource = 0.25;
+  const setup = () =>
+    renderHook(() => useTest({ test: miniTest, storage: sessionStorage, random: () => seedSource }));
 
   it('waits for start with the full time on the clock', () => {
     const { result } = setup();
@@ -25,11 +27,13 @@ describe('useTest', () => {
     const { result } = setup();
 
     act(() => result.current.start());
-    act(() => result.current.select('4'));
+    const [first, second] = result.current.questions;
+    expect(result.current.currentQuestion).toEqual(first);
+    act(() => result.current.select(first?.correct ?? ''));
     act(() => result.current.next());
-    expect(result.current.currentQuestion?.id).toBe('q2');
+    expect(result.current.currentQuestion).toEqual(second);
     act(() => result.current.back());
-    expect(result.current.currentAnswer).toBe('4');
+    expect(result.current.currentAnswer).toBe(first?.correct);
 
     act(() => jest.advanceTimersByTime(20_000));
     expect(result.current.countdownLabel).toBe('00:40');
@@ -57,6 +61,36 @@ describe('useTest', () => {
     jest.setSystemTime(500_000);
     const { result } = setup();
     expect(result.current.state).toMatchObject({ status: 'finished', timedOut: true });
+  });
+
+  it('retries with the same questions and starts new ones with a new seed', () => {
+    const { result } = setup();
+
+    act(() => result.current.start());
+    const firstSet = result.current.questions;
+    expect(result.current.poolSize).toBe(3);
+    act(() => result.current.select('x'));
+    act(() => result.current.finish());
+
+    jest.setSystemTime(50_000);
+    act(() => result.current.retry());
+    expect(result.current.state).toMatchObject({ status: 'running', startedAt: 50_000, answers: {} });
+    expect(result.current.questions).toEqual(firstSet);
+
+    act(() => result.current.finish());
+    seedSource = 0.75;
+    act(() => result.current.start());
+    expect(result.current.state.seed).toBe(Math.floor(0.75 * 0xffff_ffff));
+    seedSource = 0.25;
+  });
+
+  it('uses Math.random for seeds by default', () => {
+    const spy = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+    const { result } = renderHook(() => useTest({ test: miniTest }));
+
+    act(() => result.current.start());
+    expect(result.current.state.seed).toBe(Math.floor(0.5 * 0xffff_ffff));
+    spy.mockRestore();
   });
 
   it('ignores select when there is no current question and resets', () => {
