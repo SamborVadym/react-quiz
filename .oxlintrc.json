@@ -21,7 +21,7 @@
   },
   "overrides": [
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "jest.setup.ts"],
+      "files": ["test/**"],
       "env": { "jest": true }
     }
   ]

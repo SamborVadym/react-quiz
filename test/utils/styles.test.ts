@@ -1,4 +1,4 @@
-import { getAttemptRowClassName, getCountdownClassName, getOptionClassName, getResultItemClassName } from './styles';
+import { getAttemptRowClassName, getCountdownClassName, getOptionClassName, getResultItemClassName } from '../../src/utils/styles';
 
 describe('getOptionClassName', () => {
   it('highlights the selected option', () => {

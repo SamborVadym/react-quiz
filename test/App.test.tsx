@@ -1,9 +1,9 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { App } from './App';
-import { generalKnowledgeTest } from './data/testDefinition';
-import { formatSeed, toSeed } from './utils/random';
-import { buildQuestionSet } from './utils/testSession';
+import { App } from '../src/App';
+import { generalKnowledgeTest } from '../src/data/testDefinition';
+import { formatSeed, toSeed } from '../src/utils/random';
+import { buildQuestionSet } from '../src/utils/testSession';
 
 const RANDOM_VALUE = 0.42;
 const questionSet = buildQuestionSet(generalKnowledgeTest, toSeed(RANDOM_VALUE));

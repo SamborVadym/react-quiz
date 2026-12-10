@@ -1,4 +1,4 @@
-import type { TestDefinition } from '../data/testDefinition';
+import type { TestDefinition } from '../../src/data/testDefinition';
 
 export const miniTest: TestDefinition = {
   title: 'Mini test',

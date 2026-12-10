@@ -52,6 +52,10 @@ src/
   hooks/       state and behaviour (useQuizFlow, useQuiz, useTest, useCountdown, useAttemptHistory, ...)
   utils/       pure functions (questionnaire, test session and grading, history, storage, formatting)
   data/        questionnaire and test questions
+test/          Jest tests, mirroring src/ (e.g. src/utils/quiz.ts -> test/utils/quiz.test.ts)
+  setup/       Jest setup (jest-dom, storage cleanup)
+  mocks/       module mocks (CSS)
+  test-utils/  shared fixtures
 ```
 
 Questionnaire questions live in `src/data/questions.ts`; a question with `showIf` is shown only when that function returns `true` for the current answers. Test questions, correct answers and the time limit live in `src/data/testDefinition.ts`.

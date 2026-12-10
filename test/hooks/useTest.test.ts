@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { miniTest } from '../test-utils/testFixtures';
-import { TEST_STORAGE_KEY } from '../utils/storage';
-import { useTest } from './useTest';
+import { TEST_STORAGE_KEY } from '../../src/utils/storage';
+import { useTest } from '../../src/hooks/useTest';
 
 describe('useTest', () => {
   beforeEach(() => {

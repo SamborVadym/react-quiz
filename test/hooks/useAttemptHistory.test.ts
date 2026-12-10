@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
-import { HISTORY_STORAGE_KEY, type Attempt } from '../utils/history';
-import { useAttemptHistory } from './useAttemptHistory';
+import { HISTORY_STORAGE_KEY, type Attempt } from '../../src/utils/history';
+import { useAttemptHistory } from '../../src/hooks/useAttemptHistory';
 
 const attempt = (id: number, percent: number): Attempt => ({
   id,

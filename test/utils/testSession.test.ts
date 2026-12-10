@@ -14,7 +14,7 @@ import {
   reduceTest,
   type TestAction,
   type TestState,
-} from './testSession';
+} from '../../src/utils/testSession';
 
 const reduce = (state: TestState, action: TestAction) => reduceTest(miniTest, state, action);
 const running: TestState = { ...initialTestState, status: 'running', startedAt: 1000 };

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { FormEvent } from 'react';
-import { useOptionDraft } from './useOptionDraft';
+import { useOptionDraft } from '../../src/hooks/useOptionDraft';
 
 const submitEvent = () => ({ preventDefault: jest.fn() }) as unknown as FormEvent<HTMLFormElement>;
 

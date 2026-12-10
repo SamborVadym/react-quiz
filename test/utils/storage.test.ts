@@ -1,5 +1,5 @@
-import { initialQuizState, type QuizState } from './quiz';
-import { STORAGE_KEY, isQuizState, loadQuizState, saveQuizState } from './storage';
+import { initialQuizState, type QuizState } from '../../src/utils/quiz';
+import { STORAGE_KEY, isQuizState, loadQuizState, saveQuizState } from '../../src/utils/storage';
 
 const valid: QuizState = { step: 1, answers: { sex: 'Female' }, times: { sex: 1200 } };
 

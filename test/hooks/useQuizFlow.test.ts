@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { useQuizFlow } from './useQuizFlow';
+import { useQuizFlow } from '../../src/hooks/useQuizFlow';
 
 describe('useQuizFlow', () => {
   beforeEach(() => {

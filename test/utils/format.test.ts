@@ -1,4 +1,4 @@
-import { formatDuration, getAnswerInputId, normalizeTextAnswer } from './format';
+import { formatDuration, getAnswerInputId, normalizeTextAnswer } from '../../src/utils/format';
 
 describe('formatDuration', () => {
   it.each([
