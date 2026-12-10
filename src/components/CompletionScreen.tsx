@@ -1,20 +1,18 @@
-import React from 'react';
-
 interface CompletionScreenProps {
-    totalTime: number;
-    onReset: () => void;
+  totalTime: string;
+  onReset: () => void;
 }
 
-const CompletionScreen: React.FC<CompletionScreenProps> = ({ totalTime, onReset }) => {
-    return (
-        <div>
-            <h2>You are all set!</h2>
-            <p>Total time spent: {totalTime / 1000} seconds</p>
-            <button onClick={onReset} className="mt-4 py-2 px-4 bg-red-500 text-white">
-                Reset
-            </button>
-        </div>
-    );
-};
-
-export default CompletionScreen;
+export const CompletionScreen = ({ totalTime, onReset }: CompletionScreenProps) => (
+  <section className="flex flex-col items-center gap-2 text-center">
+    <h2 className="text-lg font-semibold text-gray-900">You are all set!</h2>
+    <p className="text-gray-600">Total time spent: {totalTime}</p>
+    <button
+      type="button"
+      onClick={onReset}
+      className="mt-2 rounded-md bg-red-500 px-4 py-2 font-medium text-white hover:bg-red-600"
+    >
+      Start over
+    </button>
+  </section>
+);

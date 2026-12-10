@@ -1,100 +1,78 @@
-import { useState, useEffect } from 'react';
-import { questions, Question, ConditionalBlock } from '../data/questions';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { questions as defaultQuestions, type Question } from '../data/questions';
+import {
+  getProgress,
+  getTotalTime,
+  getVisibleQuestions,
+  reduceQuiz,
+  type QuizAction,
+  type QuizState,
+} from '../utils/quiz';
+import { loadQuizState, saveQuizState } from '../utils/storage';
+import { useStepTimer } from './useStepTimer';
 
-export const useQuiz = () => {
-    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-    const [answers, setAnswers] = useState<Record<number, unknown>>({});
-    const [times, setTimes] = useState<Record<number, number>>({});
-    const [startTime, setStartTime] = useState<number>(Date.now());
-    const [conditionalQuestions, setConditionalQuestions] = useState<ConditionalBlock[]>([]);
-    const [currentQuestions, setCurrentQuestions] = useState<Question[]>(questions);
+interface UseQuizOptions {
+  questions?: readonly Question[];
+  storage?: Storage;
+  now?: () => number;
+}
 
-    const currentQuestion = currentQuestions[currentQuestionIndex];
+export const useQuiz = ({
+  questions = defaultQuestions,
+  storage = sessionStorage,
+  now = Date.now,
+}: UseQuizOptions = {}) => {
+  const reducer = useCallback(
+    (state: QuizState, action: QuizAction) => reduceQuiz(questions, state, action),
+    [questions],
+  );
+  const [state, dispatch] = useReducer(reducer, storage, loadQuizState);
+  const takeElapsed = useStepTimer(now);
 
-    const accumulateTime = () => {
-        const elapsedTime = Date.now() - startTime;
-        setTimes((prevTimes) => ({
-            ...prevTimes,
-            [currentQuestion.id]: (prevTimes[currentQuestion.id] || 0) + elapsedTime,
-        }));
-    };
+  useEffect(() => {
+    saveQuizState(storage, state);
+  }, [storage, state]);
 
-    const saveAnswer = (questionId: number, answer: unknown) => {
-        setAnswers((prevAnswers) => {
-            const updatedAnswers = { ...prevAnswers, [questionId]: answer };
-            const conditional: ConditionalBlock[] = answer === 'Female'
-                ? questions.find(q => q.id === questionId)?.conditionalBlocks?.female || []
-                : [];
-            setConditionalQuestions(conditional);
-            return updatedAnswers;
-        });
-    };
+  const visibleQuestions = useMemo(
+    () => getVisibleQuestions(questions, state.answers),
+    [questions, state.answers],
+  );
+  const total = visibleQuestions.length;
+  const step = Math.min(state.step, total);
+  const currentQuestion = visibleQuestions[step];
+  const isComplete = currentQuestion === undefined;
 
-    const nextQuestion = () => {
-        accumulateTime();
-        setStartTime(Date.now());
-        setCurrentQuestionIndex((prev) => prev + 1);
-    };
+  const answer = useCallback(
+    (value: string) => {
+      if (currentQuestion) {
+        dispatch({ type: 'answer', questionId: currentQuestion.id, value, elapsed: takeElapsed() });
+      }
+    },
+    [currentQuestion, takeElapsed],
+  );
 
-    const previousQuestion = () => {
-        accumulateTime();
-        setStartTime(Date.now());
-        setCurrentQuestionIndex((prev) => prev - 1);
-    };
+  const goBack = useCallback(() => {
+    if (currentQuestion && step > 0) {
+      dispatch({ type: 'back', questionId: currentQuestion.id, elapsed: takeElapsed() });
+    }
+  }, [currentQuestion, step, takeElapsed]);
 
-    const resetQuiz = () => {
-        setCurrentQuestionIndex(0);
-        setAnswers({});
-        setTimes({});
-        setStartTime(Date.now());
-        setConditionalQuestions([]);
-        setCurrentQuestions(questions);
-    };
+  const reset = useCallback(() => {
+    takeElapsed();
+    dispatch({ type: 'reset' });
+  }, [takeElapsed]);
 
-    useEffect(() => {
-        const savedAnswers = sessionStorage.getItem('quiz-answers');
-        const savedTimes = sessionStorage.getItem('quiz-times');
-        const savedQuestionIndex = sessionStorage.getItem('quiz-current-question-index');
-
-        if (savedAnswers && savedTimes && savedQuestionIndex) {
-            setAnswers(JSON.parse(savedAnswers));
-            setTimes(JSON.parse(savedTimes));
-            setCurrentQuestionIndex(JSON.parse(savedQuestionIndex));
-        }
-    }, []);
-
-    useEffect(() => {
-        sessionStorage.setItem('quiz-answers', JSON.stringify(answers));
-        sessionStorage.setItem('quiz-times', JSON.stringify(times));
-        sessionStorage.setItem('quiz-current-question-index', JSON.stringify(currentQuestionIndex));
-    }, [answers, times, currentQuestionIndex]);
-
-    useEffect(() => {
-        setCurrentQuestions((prevQuestions) => {
-            let updatedQuestions: Question[] = [...prevQuestions];
-
-            updatedQuestions = [
-                ...updatedQuestions.slice(0, 1),
-                ...conditionalQuestions,
-                ...updatedQuestions.slice(1),
-            ];
-
-            if (currentQuestionIndex === 0 && updatedQuestions.length === 3) {
-                updatedQuestions = updatedQuestions.filter((_, index) => index !== 1);
-            }
-
-            return updatedQuestions;
-        });
-    }, [conditionalQuestions, currentQuestionIndex]);
-
-    return {
-        currentQuestion,
-        currentQuestionIndex,
-        answers,
-        times,
-        saveAnswer,
-        nextQuestion,
-        previousQuestion,
-        resetQuiz,
-    };
+  return {
+    currentQuestion,
+    currentAnswer: currentQuestion ? state.answers[currentQuestion.id] : undefined,
+    step,
+    total,
+    isComplete,
+    canGoBack: !isComplete && step > 0,
+    progress: getProgress(step, total),
+    totalTime: getTotalTime(state.times),
+    answer,
+    goBack,
+    reset,
+  };
 };

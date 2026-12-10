@@ -20,7 +20,8 @@ out/
 .vite
 .cache/
 *.log
-*.lock
+yarn.lock
+pnpm-lock.yaml
 
 # Editor directories and files
 .idea/

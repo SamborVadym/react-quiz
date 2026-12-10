@@ -1,49 +1,49 @@
-interface AdditionalOptions {
-    hideNextButton?: boolean;
+export type Answers = Readonly<Record<string, string>>;
+
+interface BaseQuestion {
+  id: string;
+  title: string;
+  hint?: string;
+  /** When present, the question is shown only if this returns true for the current answers. */
+  showIf?: (answers: Answers) => boolean;
 }
 
-export interface ConditionalBlock {
-    id: number;
-    question: string;
-    type: 'single-variant' | 'custom-input';
-    options?: string[];
+export interface ChoiceQuestion extends BaseQuestion {
+  type: 'choice';
+  options: readonly string[];
 }
 
-export interface Question {
-    id: number;
-    type: 'select-sex' | 'single-variant' | 'custom-input';
-    question: string;
-    options?: string[];
-    additionalOptions?: AdditionalOptions;
-    conditionalBlocks?: {
-        female?: ConditionalBlock[];
-        male?: ConditionalBlock[];
-    };
+export interface SingleVariantQuestion extends BaseQuestion {
+  type: 'single-variant';
+  options: readonly string[];
 }
 
-export const questions: Question[] = [
-    {
-        id: 1,
-        type: 'select-sex',
-        question: 'What is your gender assigned at birth?',
-        options: ['Male', 'Female'],
-        additionalOptions: {
-            hideNextButton: true,
-        },
-        conditionalBlocks: {
-            female: [
-                {
-                    id: 2,
-                    question: 'Are you currently pregnant or breastfeeding?',
-                    type: 'single-variant',
-                    options: ['Yes', 'No'],
-                },
-            ],
-        },
-    },
-    {
-        id: 3,
-        question: 'Do you have any known allergies?',
-        type: 'custom-input',
-    },
+export interface TextQuestion extends BaseQuestion {
+  type: 'text';
+  placeholder?: string;
+}
+
+export type Question = ChoiceQuestion | SingleVariantQuestion | TextQuestion;
+
+export const questions: readonly Question[] = [
+  {
+    id: 'sex',
+    type: 'choice',
+    title: 'What is your sex assigned at birth?',
+    hint: 'Choose one option.',
+    options: ['Male', 'Female'],
+  },
+  {
+    id: 'pregnancy',
+    type: 'single-variant',
+    title: 'Are you currently pregnant or breastfeeding?',
+    options: ['Yes', 'No'],
+    showIf: (answers) => answers.sex === 'Female',
+  },
+  {
+    id: 'allergies',
+    type: 'text',
+    title: 'Do you have any known allergies?',
+    placeholder: 'e.g. penicillin, peanuts or "none"',
+  },
 ];
