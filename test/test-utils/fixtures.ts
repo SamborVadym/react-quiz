@@ -1,4 +1,4 @@
-import type { Question } from '../data/questions';
+import type { Question } from '../../src/data/questions';
 
 /** Health questionnaire used as a stable fixture for questionnaire logic tests. */
 export const healthQuestions: readonly Question[] = [

@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { useStepTimer } from './useStepTimer';
+import { useStepTimer } from '../../src/hooks/useStepTimer';
 
 describe('useStepTimer', () => {
   it('returns time since mount, then since the previous call', () => {

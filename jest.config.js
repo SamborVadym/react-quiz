@@ -1,7 +1,9 @@
 /** @type {import('jest').Config} */
 export default {
   testEnvironment: 'jsdom',
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+  // Tests live in test/, mirroring the src/ structure.
+  roots: ['<rootDir>/test'],
+  setupFilesAfterEnv: ['<rootDir>/test/setup/jest.setup.ts'],
   transform: {
     '^.+\\.(t|j)sx?$': [
       '@swc/jest',
@@ -15,7 +17,7 @@ export default {
     ],
   },
   moduleNameMapper: {
-    '\\.css$': '<rootDir>/test/styleMock.js',
+    '\\.css$': '<rootDir>/test/mocks/styleMock.js',
   },
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/main.tsx', '!src/**/*.d.ts'],
   coverageThreshold: {

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { useTextAnswer } from './useTextAnswer';
+import { useTextAnswer } from '../../src/hooks/useTextAnswer';
 
 const changeEvent = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
 const submitEvent = () => ({ preventDefault: jest.fn() }) as unknown as FormEvent<HTMLFormElement>;

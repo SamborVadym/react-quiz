@@ -1,5 +1,5 @@
-import { questions } from './questions';
-import { generalKnowledgeTest } from './testDefinition';
+import { questions } from '../../src/data/questions';
+import { generalKnowledgeTest } from '../../src/data/testDefinition';
 
 describe('test definition', () => {
   it('has unique ids and a correct answer among the options', () => {

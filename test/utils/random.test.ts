@@ -1,4 +1,4 @@
-import { createRandom, formatSeed, MAX_SEED, shuffle, toSeed } from './random';
+import { createRandom, formatSeed, MAX_SEED, shuffle, toSeed } from '../../src/utils/random';
 
 describe('createRandom', () => {
   it('is deterministic for a seed', () => {

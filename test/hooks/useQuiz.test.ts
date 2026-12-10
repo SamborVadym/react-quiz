@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import type { Question } from '../data/questions';
+import type { Question } from '../../src/data/questions';
 import { healthQuestions } from '../test-utils/fixtures';
-import { STORAGE_KEY } from '../utils/storage';
-import { useQuiz } from './useQuiz';
+import { STORAGE_KEY } from '../../src/utils/storage';
+import { useQuiz } from '../../src/hooks/useQuiz';
 
 const setup = (startAt = 0) => {
   let time = startAt;

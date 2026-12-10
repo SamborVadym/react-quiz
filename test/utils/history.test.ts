@@ -6,7 +6,7 @@ import {
   MAX_ATTEMPTS,
   sortAttempts,
   type Attempt,
-} from './history';
+} from '../../src/utils/history';
 
 const attempt = (overrides: Partial<Attempt>): Attempt => ({
   id: 1,

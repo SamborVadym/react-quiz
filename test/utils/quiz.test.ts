@@ -12,7 +12,7 @@ import {
   pruneAnswers,
   reduceQuiz,
   type QuizState,
-} from './quiz';
+} from '../../src/utils/quiz';
 
 const ids = (list: readonly { id: string }[]) => list.map(({ id }) => id);
 
