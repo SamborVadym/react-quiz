@@ -1,4 +1,5 @@
 import type { Question } from '../data/questions';
+import { useFocusOnMount } from '../hooks/useFocusOnMount';
 import { ChoiceQuestion } from './ChoiceQuestion';
 import { SingleVariantQuestion } from './SingleVariantQuestion';
 import { TextQuestion } from './TextQuestion';
@@ -20,14 +21,18 @@ const QuestionBody = ({ question, answer, onAnswer }: QuestionViewProps) => {
   }
 };
 
-export const QuestionView = (props: QuestionViewProps) => (
-  <section aria-labelledby="question-title" className="flex flex-col gap-4">
-    <div>
-      <h2 id="question-title" className="text-lg font-semibold text-gray-900">
-        {props.question.title}
-      </h2>
-      {props.question.hint && <p className="text-sm text-gray-500">{props.question.hint}</p>}
-    </div>
-    <QuestionBody {...props} />
-  </section>
-);
+export const QuestionView = (props: QuestionViewProps) => {
+  const titleRef = useFocusOnMount<HTMLHeadingElement>();
+
+  return (
+    <section aria-labelledby="question-title" className="flex flex-col gap-4">
+      <div>
+        <h2 id="question-title" ref={titleRef} tabIndex={-1} className="text-lg font-semibold text-gray-900 outline-none">
+          {props.question.title}
+        </h2>
+        {props.question.hint && <p className="text-sm text-gray-500">{props.question.hint}</p>}
+      </div>
+      <QuestionBody {...props} />
+    </section>
+  );
+};

@@ -23,6 +23,7 @@ export const TextQuestion = ({ question, initialValue, onAnswer }: TextQuestionP
         type="text"
         value={value}
         placeholder={question.placeholder}
+        maxLength={question.maxLength}
         onChange={handleChange}
         className="rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none"
       />

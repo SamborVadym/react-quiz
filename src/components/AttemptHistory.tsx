@@ -15,20 +15,20 @@ export const AttemptHistory = ({ rows }: AttemptHistoryProps) => (
       <table className="w-full text-left text-sm">
         <thead className="text-gray-500">
           <tr>
-            <th className="py-1 pr-2">#</th>
-            <th className="py-1 pr-2">Name</th>
-            <th className="py-1 pr-2">Set</th>
-            <th className="py-1 pr-2">Score</th>
-            <th className="py-1 pr-2">%</th>
-            <th className="py-1 pr-2">Time</th>
-            <th className="py-1">Date</th>
+            <th scope="col" className="py-1 pr-2">#</th>
+            <th scope="col" className="py-1 pr-2">Name</th>
+            <th scope="col" className="py-1 pr-2">Set</th>
+            <th scope="col" className="py-1 pr-2">Score</th>
+            <th scope="col" className="py-1 pr-2">%</th>
+            <th scope="col" className="py-1 pr-2">Time</th>
+            <th scope="col" className="py-1">Date</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} className={getAttemptRowClassName(row.isCurrent)} aria-current={row.isCurrent || undefined}>
               <td className="py-1 pr-2">{row.rank}</td>
-              <td className="py-1 pr-2">{row.name}</td>
+              <td className="py-1 pr-2 break-words">{row.name}</td>
               <td className="py-1 pr-2 font-mono text-xs">{row.setCode}</td>
               <td className="py-1 pr-2">{row.score}</td>
               <td className="py-1 pr-2">{row.percent}</td>
