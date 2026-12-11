@@ -4,7 +4,9 @@ import { generalKnowledgeTest } from '../data/testDefinition';
 import { getAttemptRows } from '../utils/history';
 import { formatSeed } from '../utils/random';
 import { getDisplayName, getProfileSummary } from '../utils/quiz';
+import { getResultSummary } from '../utils/resultSummary';
 import { createAttempt, getFlowStage, getTimeSpentLabel, gradeTest } from '../utils/testSession';
+import { getSessionStorage } from '../utils/storage';
 import { useAttemptHistory } from './useAttemptHistory';
 import { useQuiz } from './useQuiz';
 import { useTest } from './useTest';
@@ -17,7 +19,7 @@ interface UseQuizFlowOptions {
 
 /** Questionnaire first, then the timed test, then results and the attempt history. */
 export const useQuizFlow = ({
-  storage = sessionStorage,
+  storage = getSessionStorage(),
   now = Date.now,
   random = Math.random,
 }: UseQuizFlowOptions = {}) => {
@@ -34,6 +36,9 @@ export const useQuizFlow = ({
     [test.questions, test.state.answers],
   );
   const attempt = useMemo(() => createAttempt(name, test.state, result), [name, test.state, result]);
+
+  const timeSpentLabel = getTimeSpentLabel(test.state);
+  const setCode = formatSeed(test.state.seed);
 
   const attemptRows = useMemo(
     () => getAttemptRows(history.attempts, attempt?.id),
@@ -61,9 +66,10 @@ export const useQuizFlow = ({
     profile,
     result,
     timedOut: test.state.timedOut,
-    timeSpentLabel: getTimeSpentLabel(test.state),
+    timeSpentLabel,
+    setCode,
+    resultSummary: getResultSummary(result, test.state.timedOut, timeSpentLabel, setCode),
     attemptRows,
-    setCode: formatSeed(test.state.seed),
     /** Same questions in the same order, new timer. */
     retry: test.retry,
     /** New random questions for the same person. */

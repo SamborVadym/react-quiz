@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { generalKnowledgeTest, type TestDefinition } from '../data/testDefinition';
-import { loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/storage';
+import { getSessionStorage, loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/storage';
 import {
   formatCountdown,
   getDeadline,
+  getDisplayRemainingMs,
   buildQuestionSet,
   getTestView,
   initialTestState,
@@ -28,7 +29,7 @@ const loadTestState = (storage: Storage): TestState =>
 
 export const useTest = ({
   test = generalKnowledgeTest,
-  storage = sessionStorage,
+  storage = getSessionStorage(),
   now = Date.now,
   random = Math.random,
 }: UseTestOptions = {}) => {
@@ -44,7 +45,7 @@ export const useTest = ({
 
   const expire = useCallback(() => dispatch({ type: 'finish', now: now() }), [now]);
   const remaining = useCountdown(getDeadline(test, state), expire, now);
-  const remainingMs = Math.min(remaining ?? test.timeLimitMs, test.timeLimitMs);
+  const remainingMs = getDisplayRemainingMs(remaining, test.timeLimitMs);
   const questions = useMemo(() => buildQuestionSet(test, state.seed), [test, state.seed]);
   const view = useMemo(() => getTestView(questions, state), [questions, state]);
   const { currentQuestion, canProceed } = view;

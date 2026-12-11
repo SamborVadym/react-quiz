@@ -39,6 +39,7 @@ export const App = () => {
           stepLabel={test.stepLabel}
           progress={test.progress}
           answeredLabel={test.answeredLabel}
+          hintLabel={test.hintLabel}
           countdownLabel={test.countdownLabel}
           remainingMs={test.remainingMs}
           isFirst={test.isFirst}
@@ -54,11 +55,9 @@ export const App = () => {
         <TestResults
           name={flow.name}
           profile={flow.profile}
-          result={flow.result}
-          timedOut={flow.timedOut}
-          timeSpentLabel={flow.timeSpentLabel}
+          summary={flow.resultSummary}
+          items={flow.result.items}
           attempts={flow.attemptRows}
-          setCode={flow.setCode}
           onRetry={flow.retry}
           onNewTest={flow.newTest}
           onRestart={flow.restart}
