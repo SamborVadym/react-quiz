@@ -66,6 +66,16 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
   });
 
+  it('limits name length and moves focus to each new question', async () => {
+    const { user } = setup();
+
+    const firstName = screen.getByRole('textbox', { name: 'What is your first name?' });
+    expect(firstName).toHaveAttribute('maxlength', '50');
+    await user.type(firstName, 'Olena{Enter}');
+
+    expect(screen.getByRole('heading', { name: 'What is your last name?' })).toHaveFocus();
+  });
+
   it('asks the field of study only for students', async () => {
     const { user } = setup();
 
@@ -110,7 +120,8 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await answerRestWrongAndFinish(user, 2);
 
-    expect(screen.getByRole('heading', { name: 'Olena Kovalenko' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Olena Kovalenko' })).toHaveFocus();
+    expect(screen.getAllByRole('columnheader').every((header) => header.getAttribute('scope') === 'col')).toBe(true);
     expect(screen.getByText(/Correct: 1 · Wrong: 9/)).toBeInTheDocument();
     expect(screen.queryByText(/unanswered/)).not.toBeInTheDocument();
     expect(screen.getByText(/Finished in 1 min 0\d s/)).toBeInTheDocument();

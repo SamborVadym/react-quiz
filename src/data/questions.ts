@@ -23,6 +23,8 @@ export interface SingleVariantQuestion extends BaseQuestion {
 export interface TextQuestion extends BaseQuestion {
   type: 'text';
   placeholder?: string;
+  /** Longest answer the input accepts. */
+  maxLength?: number;
 }
 
 export type Question = ChoiceQuestion | SingleVariantQuestion | TextQuestion;
@@ -34,6 +36,7 @@ export const questions: readonly Question[] = [
     title: 'What is your first name?',
     label: 'First name',
     placeholder: 'e.g. Olena',
+    maxLength: 50,
   },
   {
     id: 'lastName',
@@ -41,6 +44,7 @@ export const questions: readonly Question[] = [
     title: 'What is your last name?',
     label: 'Last name',
     placeholder: 'e.g. Kovalenko',
+    maxLength: 50,
   },
   {
     id: 'ageGroup',
@@ -62,6 +66,7 @@ export const questions: readonly Question[] = [
     title: 'What do you study?',
     label: 'Field of study',
     placeholder: 'e.g. Computer science',
+    maxLength: 100,
     showIf: (answers) => answers.isStudent === 'Yes',
   },
 ];
