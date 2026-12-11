@@ -52,10 +52,10 @@ export const useTest = ({
   const select = useCallback(
     (value: string) => {
       if (currentQuestion) {
-        dispatch({ type: 'select', questionId: currentQuestion.id, value });
+        dispatch({ type: 'select', questionId: currentQuestion.id, value, now: now() });
       }
     },
-    [currentQuestion],
+    [currentQuestion, now],
   );
 
   return {
@@ -72,10 +72,10 @@ export const useTest = ({
     select,
     next: useCallback(() => {
       if (canProceed) {
-        dispatch({ type: 'next' });
+        dispatch({ type: 'next', now: now() });
       }
-    }, [canProceed]),
-    back: useCallback(() => dispatch({ type: 'back' }), []),
+    }, [canProceed, now]),
+    back: useCallback(() => dispatch({ type: 'back', now: now() }), [now]),
     /** Manual finish; only once the current question is answered. Time-outs finish regardless. */
     finish: useCallback(() => {
       if (canProceed) {

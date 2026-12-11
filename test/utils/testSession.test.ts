@@ -54,21 +54,21 @@ describe('reduceTest', () => {
   });
 
   it('selects and changes answers', () => {
-    const once = reduce(running, { type: 'select', questionId: 'q1', value: '3' });
-    const twice = reduce(once, { type: 'select', questionId: 'q1', value: '4' });
+    const once = reduce(running, { type: 'select', questionId: 'q1', value: '3', now: 2000 });
+    const twice = reduce(once, { type: 'select', questionId: 'q1', value: '4', now: 2000 });
     expect(twice.answers).toEqual({ q1: '4' });
   });
 
   it('moves between questions within bounds', () => {
-    expect(reduce(running, { type: 'back' }).step).toBe(0);
-    const last = reduce(reduce(reduce(running, { type: 'next' }), { type: 'next' }), { type: 'next' });
+    expect(reduce(running, { type: 'back', now: 2000 }).step).toBe(0);
+    const last = reduce(reduce(reduce(running, { type: 'next', now: 2000 }), { type: 'next', now: 2000 }), { type: 'next', now: 2000 });
     expect(last.step).toBe(2);
-    expect(reduce(last, { type: 'back' }).step).toBe(1);
+    expect(reduce(last, { type: 'back', now: 2000 }).step).toBe(1);
   });
 
   it('ignores actions unless running', () => {
-    expect(reduce(initialTestState, { type: 'select', questionId: 'q1', value: '4' })).toBe(initialTestState);
-    expect(reduce(initialTestState, { type: 'next' })).toBe(initialTestState);
+    expect(reduce(initialTestState, { type: 'select', questionId: 'q1', value: '4', now: 2000 })).toBe(initialTestState);
+    expect(reduce(initialTestState, { type: 'next', now: 2000 })).toBe(initialTestState);
     expect(reduce(initialTestState, { type: 'finish', now: 1 })).toBe(initialTestState);
   });
 
@@ -86,6 +86,19 @@ describe('reduceTest', () => {
       finishedAt: 61_000,
       timedOut: true,
     });
+  });
+
+  it('finishes as timed out instead of accepting actions after the deadline', () => {
+    const answered = { ...running, answers: { q1: '4' } };
+    const timedOut = { ...answered, status: 'finished', finishedAt: 61_000, timedOut: true };
+
+    expect(reduce(answered, { type: 'select', questionId: 'q2', value: '9', now: 61_000 })).toEqual(timedOut);
+    expect(reduce(answered, { type: 'next', now: 70_000 })).toEqual(timedOut);
+    expect(reduce(answered, { type: 'back', now: 70_000 })).toEqual(timedOut);
+  });
+
+  it('accepts an answer just before the deadline', () => {
+    expect(reduce(running, { type: 'select', questionId: 'q1', value: '4', now: 60_999 }).answers).toEqual({ q1: '4' });
   });
 
   it('keeps the state if a running test has no start time', () => {
@@ -298,8 +311,8 @@ describe('navigation bounds with a pool', () => {
   it('stops at the last question of the attempt, not of the pool', () => {
     const pool = { ...miniTest, questionsPerAttempt: 2 };
     let state = reduceTest(pool, initialTestState, { type: 'start', now: 0, seed: 1 });
-    state = reduceTest(pool, state, { type: 'next' });
-    state = reduceTest(pool, state, { type: 'next' });
+    state = reduceTest(pool, state, { type: 'next', now: 2000 });
+    state = reduceTest(pool, state, { type: 'next', now: 2000 });
 
     expect(state.step).toBe(1);
   });

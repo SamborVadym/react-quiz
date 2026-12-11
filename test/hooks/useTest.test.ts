@@ -51,6 +51,16 @@ describe('useTest', () => {
     expect(result.current.state).toMatchObject({ status: 'finished', timedOut: true, finishedAt: 61_000 });
   });
 
+  it('does not accept an answer given after the time is up, even before the timer ticks', () => {
+    const { result } = setup();
+
+    act(() => result.current.start());
+    jest.setSystemTime(1000 + 60_000);
+    act(() => result.current.select(result.current.currentQuestion?.options[0] ?? ''));
+
+    expect(result.current.state).toMatchObject({ status: 'finished', timedOut: true, finishedAt: 61_000, answers: {} });
+  });
+
   it('persists a running test and finishes it on restore if time ran out', () => {
     const first = setup();
     act(() => first.result.current.start());

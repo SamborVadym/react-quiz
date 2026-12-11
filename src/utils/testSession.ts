@@ -20,9 +20,9 @@ export interface TestState {
 export type TestAction =
   | { type: 'start'; now: number; seed: number }
   | { type: 'retry'; now: number }
-  | { type: 'select'; questionId: string; value: string }
-  | { type: 'next' }
-  | { type: 'back' }
+  | { type: 'select'; questionId: string; value: string; now: number }
+  | { type: 'next'; now: number }
+  | { type: 'back'; now: number }
   | { type: 'finish'; now: number }
   | { type: 'reset' };
 
@@ -104,6 +104,14 @@ export const reduceTest = (test: TestDefinition, state: TestState, action: TestA
 
   if (state.status !== 'running') {
     return state;
+  }
+
+  const deadline = getDeadline(test, state);
+
+  // The countdown tick can run late (background tabs, a sleeping laptop), so an action that
+  // arrives after the deadline finishes the test instead of changing the answers.
+  if (deadline !== null && action.now >= deadline) {
+    return finish(test, state, action.now);
   }
 
   const lastStep = Math.min(test.questionsPerAttempt, test.questions.length) - 1;
