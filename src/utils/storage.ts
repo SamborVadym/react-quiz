@@ -34,6 +34,40 @@ export const isQuizState = (value: unknown): value is QuizState => {
   );
 };
 
+/** A Storage that lives only in memory; used when the browser blocks sessionStorage. */
+export const createMemoryStorage = (): Storage => {
+  const items = new Map<string, string>();
+
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => {
+      items.delete(key);
+    },
+    setItem: (key, value) => {
+      items.set(key, String(value));
+    },
+  };
+};
+
+const memoryFallback = createMemoryStorage();
+
+/**
+ * The tab's sessionStorage. Some browsers (blocked site data, some private modes) throw when
+ * `sessionStorage` is even read, which would crash the whole app, so fall back to memory.
+ */
+export const getSessionStorage = (): Storage => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return memoryFallback;
+  }
+};
+
 /** Reads and validates JSON from storage, falling back when it is missing, broken or invalid. */
 export const loadFromStorage = <T,>(
   storage: Storage,
