@@ -1,17 +1,16 @@
 import type { AttemptRow } from '../utils/history';
 import type { ProfileEntry } from '../utils/quiz';
-import type { TestResult } from '../utils/testSession';
+import type { ResultSummary } from '../utils/resultSummary';
+import type { TestResultItem } from '../utils/testSession';
 import { AttemptHistory } from './AttemptHistory';
 import { ResultList } from './ResultList';
 
 interface TestResultsProps {
   name: string;
   profile: ProfileEntry[];
-  result: TestResult;
-  timedOut: boolean;
-  timeSpentLabel: string;
+  summary: ResultSummary;
+  items: TestResultItem[];
   attempts: AttemptRow[];
-  setCode: string;
   onRetry: () => void;
   onNewTest: () => void;
   onRestart: () => void;
@@ -20,11 +19,9 @@ interface TestResultsProps {
 export const TestResults = ({
   name,
   profile,
-  result,
-  timedOut,
-  timeSpentLabel,
+  summary,
+  items,
   attempts,
-  setCode,
   onRetry,
   onNewTest,
   onRestart,
@@ -33,16 +30,11 @@ export const TestResults = ({
     <section className="flex flex-col items-center gap-1 text-center">
       <h1 className="text-xl font-semibold text-gray-900">{name}</h1>
       <p className="text-3xl font-bold text-gray-900">
-        {result.correct} / {result.total} <span className="text-lg text-gray-500">({result.percent}%)</span>
+        {summary.score} <span className="text-lg text-gray-500">{summary.percent}</span>
       </p>
-      <p className="text-gray-600">
-        Correct: {result.correct} · Wrong: {result.incorrect}
-        {result.unanswered > 0 && ` (${result.unanswered} unanswered)`}
-      </p>
-      <p className="text-xs text-gray-500">Question set #{setCode}</p>
-      <p className={timedOut ? 'font-medium text-red-600' : 'text-gray-600'}>
-        {timedOut ? `Time's up! Time spent: ${timeSpentLabel}` : `Finished in ${timeSpentLabel}`}
-      </p>
+      <p className="text-gray-600">{summary.breakdown}</p>
+      <p className="text-xs text-gray-500">{summary.setLabel}</p>
+      <p className={summary.timedOut ? 'font-medium text-red-600' : 'text-gray-600'}>{summary.timeLabel}</p>
     </section>
 
     <section aria-labelledby="profile-title">
@@ -59,7 +51,7 @@ export const TestResults = ({
       </dl>
     </section>
 
-    <ResultList items={result.items} />
+    <ResultList items={items} />
     <AttemptHistory rows={attempts} />
 
     <section aria-labelledby="next-attempt-title" className="flex flex-col items-center gap-3 text-center">

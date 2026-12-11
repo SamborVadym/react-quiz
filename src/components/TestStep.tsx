@@ -9,6 +9,7 @@ interface TestStepProps {
   stepLabel: string;
   progress: number;
   answeredLabel: string;
+  hintLabel: string;
   countdownLabel: string;
   remainingMs: number;
   isFirst: boolean;
@@ -29,6 +30,7 @@ export const TestStep = ({
   stepLabel,
   progress,
   answeredLabel,
+  hintLabel,
   countdownLabel,
   remainingMs,
   isFirst,
@@ -75,7 +77,7 @@ export const TestStep = ({
         Back
       </button>
       <span className="text-sm text-gray-500" aria-live="polite">
-        {canProceed ? answeredLabel : 'Choose an answer to continue'}
+        {hintLabel}
       </span>
       {isLast ? (
         <button type="button" onClick={onFinish} disabled={!canProceed} className={`${navButton} bg-green-600 text-white hover:bg-green-700`}>

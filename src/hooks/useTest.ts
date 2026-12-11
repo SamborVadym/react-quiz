@@ -4,6 +4,7 @@ import { getSessionStorage, loadFromStorage, saveToStorage, TEST_STORAGE_KEY } f
 import {
   formatCountdown,
   getDeadline,
+  getDisplayRemainingMs,
   buildQuestionSet,
   getTestView,
   initialTestState,
@@ -44,7 +45,7 @@ export const useTest = ({
 
   const expire = useCallback(() => dispatch({ type: 'finish', now: now() }), [now]);
   const remaining = useCountdown(getDeadline(test, state), expire, now);
-  const remainingMs = Math.min(remaining ?? test.timeLimitMs, test.timeLimitMs);
+  const remainingMs = getDisplayRemainingMs(remaining, test.timeLimitMs);
   const questions = useMemo(() => buildQuestionSet(test, state.seed), [test, state.seed]);
   const view = useMemo(() => getTestView(questions, state), [questions, state]);
   const { currentQuestion, canProceed } = view;

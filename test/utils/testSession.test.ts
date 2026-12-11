@@ -4,6 +4,7 @@ import {
   createAttempt,
   formatCountdown,
   getDeadline,
+  getDisplayRemainingMs,
   getFlowStage,
   getRemainingMs,
   getTestView,
@@ -173,11 +174,14 @@ describe('getTestView', () => {
       progress: 67,
       answeredCount: 2,
       answeredLabel: 'Answered 2 of 3',
+      hintLabel: 'Answered 2 of 3',
       isFirst: false,
       isLast: false,
       canProceed: true,
     });
-    expect(getTestView(miniTest.questions, { ...running, step: 2, answers: { q1: '4' } }).canProceed).toBe(false);
+    const unanswered = getTestView(miniTest.questions, { ...running, step: 2, answers: { q1: '4' } });
+    expect(unanswered.canProceed).toBe(false);
+    expect(unanswered.hintLabel).toBe('Choose an answer to continue');
     expect(view.currentQuestion?.id).toBe('q2');
   });
 
@@ -315,5 +319,14 @@ describe('navigation bounds with a pool', () => {
     state = reduceTest(pool, state, { type: 'next', now: 2000 });
 
     expect(state.step).toBe(1);
+  });
+});
+
+describe('getDisplayRemainingMs', () => {
+  it('shows the full limit without a deadline and never more than the limit', () => {
+    expect(getDisplayRemainingMs(null, 600_000)).toBe(600_000);
+    expect(getDisplayRemainingMs(900_000, 600_000)).toBe(600_000);
+    expect(getDisplayRemainingMs(1_000, 600_000)).toBe(1_000);
+    expect(getDisplayRemainingMs(0, 600_000)).toBe(0);
   });
 });
