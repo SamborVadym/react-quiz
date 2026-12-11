@@ -5,6 +5,7 @@ import { getAttemptRows } from '../utils/history';
 import { formatSeed } from '../utils/random';
 import { getDisplayName, getProfileSummary } from '../utils/quiz';
 import { createAttempt, getFlowStage, getTimeSpentLabel, gradeTest } from '../utils/testSession';
+import { getSessionStorage } from '../utils/storage';
 import { useAttemptHistory } from './useAttemptHistory';
 import { useQuiz } from './useQuiz';
 import { useTest } from './useTest';
@@ -17,7 +18,7 @@ interface UseQuizFlowOptions {
 
 /** Questionnaire first, then the timed test, then results and the attempt history. */
 export const useQuizFlow = ({
-  storage = sessionStorage,
+  storage = getSessionStorage(),
   now = Date.now,
   random = Math.random,
 }: UseQuizFlowOptions = {}) => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { generalKnowledgeTest, type TestDefinition } from '../data/testDefinition';
-import { loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/storage';
+import { getSessionStorage, loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/storage';
 import {
   formatCountdown,
   getDeadline,
@@ -28,7 +28,7 @@ const loadTestState = (storage: Storage): TestState =>
 
 export const useTest = ({
   test = generalKnowledgeTest,
-  storage = sessionStorage,
+  storage = getSessionStorage(),
   now = Date.now,
   random = Math.random,
 }: UseTestOptions = {}) => {
