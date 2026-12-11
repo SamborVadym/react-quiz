@@ -6,7 +6,12 @@ describe('test definition', () => {
     const ids = generalKnowledgeTest.questions.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
 
+    const titles = generalKnowledgeTest.questions.map(({ title }) => title);
+    expect(new Set(titles).size).toBe(titles.length);
+
     for (const question of generalKnowledgeTest.questions) {
+      expect(question.options).toHaveLength(4);
+      expect(question.title.trim()).not.toBe('');
       expect(question.options).toContain(question.correct);
       expect(new Set(question.options).size).toBe(question.options.length);
     }
