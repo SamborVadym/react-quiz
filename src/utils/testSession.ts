@@ -60,6 +60,13 @@ export const getDeadline = (test: TestDefinition, state: TestState): number | nu
 
 export const getRemainingMs = (deadline: number, now: number): number => Math.max(0, deadline - now);
 
+/**
+ * Time to show on the clock: the full limit while there is no deadline, and never more than the limit
+ * (a stale tick right after a restart can briefly report more).
+ */
+export const getDisplayRemainingMs = (remainingMs: number | null, timeLimitMs: number): number =>
+  Math.min(remainingMs ?? timeLimitMs, timeLimitMs);
+
 /** Finishes the test; if the deadline has passed, it is recorded as timed out at the deadline. */
 const finish = (test: TestDefinition, state: TestState, now: number): TestState => {
   const deadline = getDeadline(test, state);
@@ -172,6 +179,8 @@ export interface TestView {
   progress: number;
   answeredCount: number;
   answeredLabel: string;
+  /** Short status next to the navigation buttons. */
+  hintLabel: string;
   isFirst: boolean;
   isLast: boolean;
   /** Next/Finish are allowed only after the current question is answered. */
@@ -195,6 +204,7 @@ export const getTestView = (questions: readonly TestQuestion[], state: TestState
     progress: total === 0 ? 0 : Math.round((answeredCount / total) * 100),
     answeredCount,
     answeredLabel: `Answered ${answeredCount} of ${total}`,
+    hintLabel: currentAnswer === undefined ? 'Choose an answer to continue' : `Answered ${answeredCount} of ${total}`,
     isFirst: step === 0,
     isLast: step >= total - 1,
     canProceed: currentAnswer !== undefined,
