@@ -1,33 +1,4 @@
-export type Answers = Readonly<Record<string, string>>;
-
-interface BaseQuestion {
-  id: string;
-  title: string;
-  /** Short name used in the results summary. */
-  label: string;
-  hint?: string;
-  /** When present, the question is shown only if this returns true for the current answers. */
-  showIf?: (answers: Answers) => boolean;
-}
-
-export interface ChoiceQuestion extends BaseQuestion {
-  type: 'choice';
-  options: readonly string[];
-}
-
-export interface SingleVariantQuestion extends BaseQuestion {
-  type: 'single-variant';
-  options: readonly string[];
-}
-
-export interface TextQuestion extends BaseQuestion {
-  type: 'text';
-  placeholder?: string;
-  /** Longest answer the input accepts. */
-  maxLength?: number;
-}
-
-export type Question = ChoiceQuestion | SingleVariantQuestion | TextQuestion;
+import type { Question } from '../types/quiz';
 
 export const questions: readonly Question[] = [
   {

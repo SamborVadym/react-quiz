@@ -1,3 +1,4 @@
+import type { TestAction, TestState } from '../../src/types/testSession';
 import { miniTest } from '../test-utils/testFixtures';
 import {
   buildQuestionSet,
@@ -13,8 +14,6 @@ import {
   initialTestState,
   isTestState,
   reduceTest,
-  type TestAction,
-  type TestState,
 } from '../../src/utils/testSession';
 
 const reduce = (state: TestState, action: TestAction) => reduceTest(miniTest, state, action);

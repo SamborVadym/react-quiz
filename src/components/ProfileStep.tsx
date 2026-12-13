@@ -1,4 +1,5 @@
-import type { Question } from '../data/questions';
+import type { AnswerHandler } from '../types/common';
+import type { Question } from '../types/quiz';
 import { ProgressBar } from './ProgressBar';
 import { QuestionView } from './QuestionView';
 import { QuizHeader } from './QuizHeader';
@@ -10,7 +11,7 @@ interface ProfileStepProps {
   progress: number;
   canGoBack: boolean;
   onBack: () => void;
-  onAnswer: (value: string) => void;
+  onAnswer: AnswerHandler;
 }
 
 export const ProfileStep = ({

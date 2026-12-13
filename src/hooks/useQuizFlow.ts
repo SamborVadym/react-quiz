@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { questions } from '../data/questions';
 import { generalKnowledgeTest } from '../data/testDefinition';
+import type { UseQuizFlowOptions } from '../types/flow';
 import { getAttemptRows } from '../utils/history';
 import { formatSeed } from '../utils/random';
 import { getDisplayName, getProfileSummary } from '../utils/quiz';
@@ -10,12 +11,6 @@ import { getSessionStorage } from '../utils/storage';
 import { useAttemptHistory } from './useAttemptHistory';
 import { useQuiz } from './useQuiz';
 import { useTest } from './useTest';
-
-interface UseQuizFlowOptions {
-  storage?: Storage;
-  now?: () => number;
-  random?: () => number;
-}
 
 /** Questionnaire first, then the timed test, then results and the attempt history. */
 export const useQuizFlow = ({

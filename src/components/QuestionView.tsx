@@ -1,4 +1,5 @@
-import type { Question } from '../data/questions';
+import type { AnswerHandler } from '../types/common';
+import type { Question } from '../types/quiz';
 import { useFocusOnMount } from '../hooks/useFocusOnMount';
 import { ChoiceQuestion } from './ChoiceQuestion';
 import { SingleVariantQuestion } from './SingleVariantQuestion';
@@ -7,7 +8,7 @@ import { TextQuestion } from './TextQuestion';
 interface QuestionViewProps {
   question: Question;
   answer: string | undefined;
-  onAnswer: (value: string) => void;
+  onAnswer: AnswerHandler;
 }
 
 const QuestionBody = ({ question, answer, onAnswer }: QuestionViewProps) => {

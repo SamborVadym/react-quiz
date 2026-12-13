@@ -1,13 +1,4 @@
-import type { TestResult } from './testSession';
-
-export interface ResultSummary {
-  score: string;
-  percent: string;
-  breakdown: string;
-  setLabel: string;
-  timeLabel: string;
-  timedOut: boolean;
-}
+import type { ResultSummary, TestResult } from '../types/testSession';
 
 /** Texts shown at the top of the results, so the component only renders them. */
 export const getResultSummary = (

@@ -1,47 +1,18 @@
-import type { TestDefinition, TestQuestion } from '../data/testDefinition';
+import type { Answers } from '../types/common';
+import type { FlowStage } from '../types/flow';
+import type { Attempt } from '../types/history';
+import type {
+  TestAction,
+  TestDefinition,
+  TestQuestion,
+  TestResult,
+  TestState,
+  TestStatus,
+  TestView,
+} from '../types/testSession';
 import { formatDuration } from './format';
 import { createRandom, shuffle } from './random';
-import type { Attempt } from './history';
 import { isNonNegativeInteger, isNonNegativeNumber, isRecordOf, isString } from './storage';
-
-export type TestStatus = 'idle' | 'running' | 'finished';
-
-export interface TestState {
-  status: TestStatus;
-  startedAt: number | null;
-  finishedAt: number | null;
-  timedOut: boolean;
-  step: number;
-  answers: Readonly<Record<string, string>>;
-  /** Picks and orders the questions of this attempt; the same seed gives the same questions. */
-  seed: number;
-}
-
-export type TestAction =
-  | { type: 'start'; now: number; seed: number }
-  | { type: 'retry'; now: number }
-  | { type: 'select'; questionId: string; value: string; now: number }
-  | { type: 'next'; now: number }
-  | { type: 'back'; now: number }
-  | { type: 'finish'; now: number }
-  | { type: 'reset' };
-
-export interface TestResultItem {
-  id: string;
-  title: string;
-  answer: string | undefined;
-  correct: string;
-  isCorrect: boolean;
-}
-
-export interface TestResult {
-  total: number;
-  correct: number;
-  incorrect: number;
-  unanswered: number;
-  percent: number;
-  items: TestResultItem[];
-}
 
 export const initialTestState: TestState = {
   status: 'idle',
@@ -137,7 +108,7 @@ export const reduceTest = (test: TestDefinition, state: TestState, action: TestA
 
 export const gradeTest = (
   questions: readonly TestQuestion[],
-  answers: Readonly<Record<string, string>>,
+  answers: Answers,
 ): TestResult => {
   const items = questions.map(({ id, title, correct }) => {
     const answer = answers[id];
@@ -169,23 +140,6 @@ export const getTimeSpentLabel = (state: TestState): string =>
   state.startedAt !== null && state.finishedAt !== null
     ? formatDuration(state.finishedAt - state.startedAt)
     : formatDuration(0);
-
-export interface TestView {
-  currentQuestion: TestQuestion | undefined;
-  currentAnswer: string | undefined;
-  step: number;
-  total: number;
-  stepLabel: string;
-  progress: number;
-  answeredCount: number;
-  answeredLabel: string;
-  /** Short status next to the navigation buttons. */
-  hintLabel: string;
-  isFirst: boolean;
-  isLast: boolean;
-  /** Next/Finish are allowed only after the current question is answered. */
-  canProceed: boolean;
-}
 
 export const getTestView = (questions: readonly TestQuestion[], state: TestState): TestView => {
   const total = questions.length;
@@ -233,8 +187,6 @@ export const isTestState = (value: unknown): value is TestState => {
     (status !== 'finished' || finishedAt !== null)
   );
 };
-
-export type FlowStage = 'profile' | 'intro' | 'test' | 'results';
 
 export const getFlowStage = (isProfileComplete: boolean, status: TestStatus): FlowStage => {
   if (status === 'running') {

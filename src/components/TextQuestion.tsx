@@ -1,4 +1,5 @@
-import type { TextQuestion as TextQuestionData } from '../data/questions';
+import type { AnswerHandler } from '../types/common';
+import type { TextQuestion as TextQuestionData } from '../types/quiz';
 import { useTextAnswer } from '../hooks/useTextAnswer';
 import { getAnswerInputId } from '../utils/format';
 import { NextButton } from './NextButton';
@@ -6,7 +7,7 @@ import { NextButton } from './NextButton';
 interface TextQuestionProps {
   question: TextQuestionData;
   initialValue: string | undefined;
-  onAnswer: (value: string) => void;
+  onAnswer: AnswerHandler;
 }
 
 export const TextQuestion = ({ question, initialValue, onAnswer }: TextQuestionProps) => {

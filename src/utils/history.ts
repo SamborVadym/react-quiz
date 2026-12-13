@@ -1,23 +1,10 @@
+import type { Attempt, AttemptRow } from '../types/history';
 import { formatDuration } from './format';
 import { formatSeed } from './random';
 import { isNonNegativeInteger, isNonNegativeNumber, isString } from './storage';
 
 export const HISTORY_STORAGE_KEY = 'react-quiz:attempts';
 export const MAX_ATTEMPTS = 50;
-
-export interface Attempt {
-  /** Start time of the test, unique per attempt. */
-  id: number;
-  /** Question set seed; missing in attempts saved before random questions existed. */
-  seed?: number;
-  name: string;
-  correct: number;
-  total: number;
-  percent: number;
-  timeSpentMs: number;
-  finishedAt: number;
-  timedOut: boolean;
-}
 
 export const isAttempt = (value: unknown): value is Attempt => {
   if (typeof value !== 'object' || value === null) {
@@ -59,18 +46,6 @@ export const addAttempt = (attempts: readonly Attempt[], attempt: Attempt): Atte
 
 export const formatAttemptDate = (timestamp: number, locale?: string): string =>
   new Date(timestamp).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' });
-
-export interface AttemptRow {
-  id: number;
-  rank: number;
-  name: string;
-  setCode: string;
-  score: string;
-  percent: string;
-  time: string;
-  date: string;
-  isCurrent: boolean;
-}
 
 export const getAttemptRows = (
   rankedAttempts: readonly Attempt[],

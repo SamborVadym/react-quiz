@@ -1,7 +1,6 @@
-import type { AttemptRow } from '../utils/history';
-import type { ProfileEntry } from '../utils/quiz';
-import type { ResultSummary } from '../utils/resultSummary';
-import type { TestResultItem } from '../utils/testSession';
+import type { AttemptRow } from '../types/history';
+import type { ProfileEntry } from '../types/quiz';
+import type { ResultSummary, TestResultItem } from '../types/testSession';
 import { useFocusOnMount } from '../hooks/useFocusOnMount';
 import { AttemptHistory } from './AttemptHistory';
 import { ResultList } from './ResultList';

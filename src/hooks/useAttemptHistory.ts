@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { addAttempt, HISTORY_STORAGE_KEY, isAttemptList, sortAttempts, type Attempt } from '../utils/history';
+import { addAttempt, HISTORY_STORAGE_KEY, isAttemptList, sortAttempts } from '../utils/history';
+import type { Attempt } from '../types/history';
 import { getSessionStorage, loadFromStorage, saveToStorage } from '../utils/storage';
 
 const emptyHistory: Attempt[] = [];

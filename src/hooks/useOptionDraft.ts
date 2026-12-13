@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
+import type { AnswerHandler } from '../types/common';
 
 /** Keeps a selected option until the user confirms it, so a previous answer can be kept after going back. */
 export const useOptionDraft = (
   initialValue: string | undefined,
-  onSubmit: (value: string) => void,
+  onSubmit: AnswerHandler,
 ) => {
   const [selected, setSelected] = useState(initialValue);
 

@@ -1,10 +1,11 @@
-import type { ChoiceQuestion as ChoiceQuestionData } from '../data/questions';
+import type { AnswerHandler } from '../types/common';
+import type { ChoiceQuestion as ChoiceQuestionData } from '../types/quiz';
 import { getOptionClassName } from '../utils/styles';
 
 interface ChoiceQuestionProps {
   question: ChoiceQuestionData;
   selected: string | undefined;
-  onAnswer: (value: string) => void;
+  onAnswer: AnswerHandler;
 }
 
 export const ChoiceQuestion = ({ question, selected, onAnswer }: ChoiceQuestionProps) => (
