@@ -1,5 +1,5 @@
 import { getResultSummary } from '../../src/utils/resultSummary';
-import type { TestResult } from '../../src/utils/testSession';
+import type { TestResult } from '../../src/types/testSession';
 
 const result = (overrides: Partial<TestResult> = {}): TestResult => ({
   total: 10,

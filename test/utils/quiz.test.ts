@@ -1,3 +1,4 @@
+import type { QuizState } from '../../src/types/quiz';
 import { healthQuestions as questions } from '../test-utils/fixtures';
 import {
   addTime,
@@ -11,7 +12,6 @@ import {
   initialQuizState,
   pruneAnswers,
   reduceQuiz,
-  type QuizState,
 } from '../../src/utils/quiz';
 
 const ids = (list: readonly { id: string }[]) => list.map(({ id }) => id);

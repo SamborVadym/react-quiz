@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import type { Question } from '../../src/data/questions';
+import type { Question } from '../../src/types/quiz';
 import { healthQuestions } from '../test-utils/fixtures';
 import { STORAGE_KEY } from '../../src/utils/storage';
 import { useQuiz } from '../../src/hooks/useQuiz';

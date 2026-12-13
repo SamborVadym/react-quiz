@@ -1,18 +1,6 @@
-import type { Answers, Question } from '../data/questions';
+import type { Answers } from '../types/common';
+import type { ProfileEntry, Question, QuizAction, QuizState, QuizView } from '../types/quiz';
 import { formatDuration } from './format';
-
-export interface QuizState {
-  /** Index into the visible questions; equal to their count once the quiz is complete. */
-  step: number;
-  answers: Answers;
-  /** Milliseconds spent on each question, keyed by question id. */
-  times: Readonly<Record<string, number>>;
-}
-
-export type QuizAction =
-  | { type: 'answer'; questionId: string; value: string; elapsed: number }
-  | { type: 'back'; questionId: string; elapsed: number }
-  | { type: 'reset' };
 
 export const initialQuizState: QuizState = { step: 0, answers: {}, times: {} };
 
@@ -73,20 +61,6 @@ export const reduceQuiz = (
 export const formatStepLabel = (step: number, total: number): string =>
   step >= total ? 'Done' : `${step + 1} / ${total}`;
 
-export interface QuizView {
-  answers: Answers;
-  currentQuestion: Question | undefined;
-  currentAnswer: string | undefined;
-  step: number;
-  total: number;
-  isComplete: boolean;
-  canGoBack: boolean;
-  progress: number;
-  totalTime: number;
-  stepLabel: string;
-  totalTimeLabel: string;
-}
-
 /** Derives everything the UI needs from the quiz state; clamps a step restored out of range. */
 export const getQuizView = (questions: readonly Question[], state: QuizState): QuizView => {
   const visibleQuestions = getVisibleQuestions(questions, state.answers);
@@ -111,11 +85,6 @@ export const getQuizView = (questions: readonly Question[], state: QuizState): Q
     totalTimeLabel: formatDuration(totalTime),
   };
 };
-
-export interface ProfileEntry {
-  label: string;
-  value: string;
-}
 
 /** Answered visible questions as label/value pairs, in questionnaire order. */
 export const getProfileSummary = (questions: readonly Question[], answers: Answers): ProfileEntry[] =>

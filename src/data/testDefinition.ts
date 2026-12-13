@@ -1,19 +1,4 @@
-export interface TestQuestion {
-  id: string;
-  title: string;
-  options: readonly string[];
-  correct: string;
-}
-
-export interface TestDefinition {
-  title: string;
-  /** Time for the whole test; when it runs out the test finishes automatically. */
-  timeLimitMs: number;
-  /** How many questions each attempt picks at random from the pool. */
-  questionsPerAttempt: number;
-  /** Pool of questions; options are shuffled for every attempt. */
-  questions: readonly TestQuestion[];
-}
+import type { TestDefinition } from '../types/testSession';
 
 export const generalKnowledgeTest: TestDefinition = {
   title: 'General knowledge test',

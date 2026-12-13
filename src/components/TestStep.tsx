@@ -1,4 +1,5 @@
-import type { TestQuestion } from '../data/testDefinition';
+import type { AnswerHandler } from '../types/common';
+import type { TestQuestion } from '../types/testSession';
 import { getCountdownClassName } from '../utils/styles';
 import { TIME_WARNING_MS } from '../utils/testSession';
 import { ProgressBar } from './ProgressBar';
@@ -15,7 +16,7 @@ interface TestStepProps {
   isFirst: boolean;
   isLast: boolean;
   canProceed: boolean;
-  onSelect: (value: string) => void;
+  onSelect: AnswerHandler;
   onBack: () => void;
   onNext: () => void;
   onFinish: () => void;

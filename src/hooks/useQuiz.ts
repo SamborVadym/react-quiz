@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { questions as defaultQuestions, type Question } from '../data/questions';
-import { getQuizView, reduceQuiz, type QuizAction, type QuizState } from '../utils/quiz';
+import { questions as defaultQuestions } from '../data/questions';
+import type { QuizAction, QuizState, UseQuizOptions } from '../types/quiz';
+import { getQuizView, reduceQuiz } from '../utils/quiz';
 import { getSessionStorage, loadQuizState, saveQuizState } from '../utils/storage';
 import { useStepTimer } from './useStepTimer';
-
-interface UseQuizOptions {
-  questions?: readonly Question[];
-  storage?: Storage;
-  now?: () => number;
-}
 
 export const useQuiz = ({
   questions = defaultQuestions,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
-import { generalKnowledgeTest, type TestDefinition } from '../data/testDefinition';
+import { generalKnowledgeTest } from '../data/testDefinition';
+import type { TestAction, TestState, UseTestOptions } from '../types/testSession';
 import { getSessionStorage, loadFromStorage, saveToStorage, TEST_STORAGE_KEY } from '../utils/storage';
 import {
   formatCountdown,
@@ -10,19 +11,9 @@ import {
   initialTestState,
   isTestState,
   reduceTest,
-  type TestAction,
-  type TestState,
 } from '../utils/testSession';
 import { toSeed } from '../utils/random';
 import { useCountdown } from './useCountdown';
-
-interface UseTestOptions {
-  test?: TestDefinition;
-  storage?: Storage;
-  now?: () => number;
-  /** Source of new seeds; injectable for tests. */
-  random?: () => number;
-}
 
 const loadTestState = (storage: Storage): TestState =>
   loadFromStorage(storage, TEST_STORAGE_KEY, isTestState, initialTestState);

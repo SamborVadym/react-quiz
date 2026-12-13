@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import type { AnswerHandler } from '../types/common';
 import { normalizeTextAnswer } from '../utils/format';
 
-export const useTextAnswer = (initialValue: string, onSubmit: (value: string) => void) => {
+export const useTextAnswer = (initialValue: string, onSubmit: AnswerHandler) => {
   const [value, setValue] = useState(initialValue);
   const answer = normalizeTextAnswer(value);
 

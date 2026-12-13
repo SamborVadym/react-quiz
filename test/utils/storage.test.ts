@@ -1,4 +1,5 @@
-import { initialQuizState, type QuizState } from '../../src/utils/quiz';
+import type { QuizState } from '../../src/types/quiz';
+import { initialQuizState } from '../../src/utils/quiz';
 import {
   STORAGE_KEY,
   createMemoryStorage,

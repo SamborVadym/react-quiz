@@ -1,11 +1,12 @@
-import type { SingleVariantQuestion as SingleVariantQuestionData } from '../data/questions';
+import type { AnswerHandler } from '../types/common';
+import type { SingleVariantQuestion as SingleVariantQuestionData } from '../types/quiz';
 import { useOptionDraft } from '../hooks/useOptionDraft';
 import { NextButton } from './NextButton';
 
 interface SingleVariantQuestionProps {
   question: SingleVariantQuestionData;
   initialValue: string | undefined;
-  onAnswer: (value: string) => void;
+  onAnswer: AnswerHandler;
 }
 
 export const SingleVariantQuestion = ({ question, initialValue, onAnswer }: SingleVariantQuestionProps) => {

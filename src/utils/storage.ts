@@ -1,4 +1,5 @@
-import { initialQuizState, type QuizState } from './quiz';
+import type { QuizState } from '../types/quiz';
+import { initialQuizState } from './quiz';
 
 export const STORAGE_KEY = 'react-quiz:state';
 export const TEST_STORAGE_KEY = 'react-quiz:test';

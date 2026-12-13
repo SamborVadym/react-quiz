@@ -1,4 +1,4 @@
-import type { AttemptRow } from '../utils/history';
+import type { AttemptRow } from '../types/history';
 import { getAttemptRowClassName } from '../utils/styles';
 
 interface AttemptHistoryProps {

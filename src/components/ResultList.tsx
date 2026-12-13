@@ -1,5 +1,5 @@
 import { getResultItemClassName } from '../utils/styles';
-import type { TestResultItem } from '../utils/testSession';
+import type { TestResultItem } from '../types/testSession';
 
 interface ResultListProps {
   items: TestResultItem[];

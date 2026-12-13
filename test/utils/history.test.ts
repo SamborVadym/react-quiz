@@ -1,3 +1,4 @@
+import type { Attempt } from '../../src/types/history';
 import {
   addAttempt,
   getAttemptRows,
@@ -5,7 +6,6 @@ import {
   isAttemptList,
   MAX_ATTEMPTS,
   sortAttempts,
-  type Attempt,
 } from '../../src/utils/history';
 
 const attempt = (overrides: Partial<Attempt>): Attempt => ({
